@@ -8,7 +8,11 @@ Autor: Jesus Morelos Lozada.
 - **Láminas** de portada, texto con fórmulas en LaTeX (MathJax), gráfica y pizarrón.
 - **Fondos para escribir:** blanco, renglones, cuadrícula u oscuro.
 - **Lápiz** con presión, resaltador, borrador por trazo, deshacer y modo «solo stylus» (la palma no escribe).
-- **Graficadora:** escribe `x^3 - 2x`, `3sin(2x)`, `e^-x`... Las curvas se dibujan animadas y tienen modos Recorrido, Tangente y Área. Se mueve arrastrando y con zoom.
+- **Graficadora:** escribe `x^3 - 2x`, `3sin(2x)`, `e^-x`... Las curvas se dibujan animadas. Modos: Recorrido, Tangente, Secante → tangente (h tiende a 0), f '(x), Raíces y extremos, Área y sumas de Riemann. Usa la letra `a` como parámetro con deslizador (o anímalo con ▶ a). El botón ⤢ la pone a toda la lámina.
+- **Pantalla completa** con el botón de la barra o la tecla F; en iPhone, agrégala a la pantalla de inicio. La barra se puede compactar o poner a la izquierda o derecha (Menú → Opciones).
+- **Descargar notas:** botón Notas → Guardar como PDF, una página por lámina con todo lo escrito.
+- **A prueba de palma:** mientras escribes con el stylus, los toques con la palma sobre los botones se ignoran; Limpiar, Salir y Reiniciar se mantienen presionados.
+- **Si el profe se sale:** al volver a abrir el enlace en el mismo navegador entra solo a su sala. Desde otro dispositivo se recupera con el código y la **llave de profe** (Menú → En vivo).
 - **Salas en vivo:** el profe crea una sala con código de 4 caracteres; los alumnos entran sin cuenta desde el celular o la tablet, siguen la lámina del profe y ven lo que escriben los demás mientras lo escriben. El profe puede pausar la escritura de los alumnos.
 - **Armar desde tu teoría:** con formato sencillo, copiando un prompt para Claude e importando el JSON que te devuelve, o con tu propia IA (Worker).
 
@@ -16,7 +20,8 @@ Autor: Jesus Morelos Lozada.
 
 - `index.html`, `estilos.css`, `pizarra.js`: la aplicación.
 - `config.js`: configuración de Firebase (mismo proyecto que *La apuesta de confianza*) y la dirección del Worker.
-- `database.rules.json`: reglas de la Realtime Database. **Incluye las de `partidas`** del juego, para no romperlo.
+- `database.rules.json`: reglas de la Realtime Database. **Incluye las de `partidas`** del juego, para no romperlo, y las de `llaves`/`llavesUsadas` (nadie las puede leer).
+- `manifest.json` e íconos: para instalarla en la pantalla de inicio en pantalla completa.
 - `worker.js`: Worker de Cloudflare opcional para «Armar con IA».
 
 ## Puesta en marcha
@@ -25,7 +30,7 @@ Autor: Jesus Morelos Lozada.
 2. **GitHub Pages.** En este repo: Settings → Pages → *Deploy from a branch* → `main` / raíz. Queda en `https://jesus-ml.github.io/pizarra-anematica/`.
 3. **Dar clase.** Abre la página en el dispositivo con el que vas a presentar y toca **Crear sala**. Comparte el código o el enlace (Menú → En vivo → Copiar enlace).
 
-> El control de la sala queda en el navegador que la creó (sesión anónima). Si cambias de dispositivo, crea una sala nueva.
+> El control de la sala queda en el navegador que la creó. Para tomarlo desde otro dispositivo usa «Recuperar mi sala» con el código y la llave de profe.
 
 ## Armar con IA sin servidor
 
@@ -42,4 +47,4 @@ Nunca pongas la llave de la API en `config.js` ni en ningún archivo del repo.
 
 ## Teclas
 
-Flechas para avanzar, `P` lápiz, `H` resaltador, `E` borrador, `V` mano, `M` o `Esc` menú, `Ctrl+Z` deshacer.
+Flechas para avanzar, `P` lápiz, `H` resaltador, `E` borrador, `V` mano, `F` pantalla completa, `M` o `Esc` menú, `Ctrl+Z` deshacer.

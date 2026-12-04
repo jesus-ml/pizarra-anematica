@@ -124,3 +124,46 @@ body:not(.alumno) .solo-alumno,body.alumno .solo-profe,body.alumno #add,body.alu
 [hidden]{display:none!important}
 #crear{font-size:22px;min-height:56px}
 .join .hb.go,#noSala .hb.go{background:var(--gd)}
+/* barra: compacta, lateral y botones de mantener presionado */
+#sws{display:inline-flex;gap:6px}
+#mini svg{transition:transform .2s}
+body.mini #bar>*:not(.ess){display:none!important}
+body.mini #mini svg{transform:rotate(180deg)}
+body.bar-izquierda,body.bar-derecha{flex-direction:row}
+body.bar-izquierda #bar{order:-1}
+body.bar-izquierda #bar,body.bar-derecha #bar{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;width:calc(72px + env(safe-area-inset-left));overflow-y:auto;padding:max(10px,env(safe-area-inset-top)) 8px 10px;border-top:0;border-left:2px solid #000;border-right:2px solid #000}
+body.bar-izquierda #bar .lbl,body.bar-derecha #bar .lbl{display:none}
+body.bar-izquierda #bar .sep,body.bar-derecha #bar .sep{width:28px;height:2px;margin:3px 0}
+body.bar-izquierda #sws,body.bar-derecha #sws{flex-direction:column}
+body.bar-izquierda #pos,body.bar-derecha #pos{font-size:13px;min-width:0}
+body.bar-izquierda #radar{left:auto;right:14px}
+body.nohud #hud,body.nohud #radar{display:none}
+.hold{position:relative;overflow:hidden}
+.hold::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:#ff4fa3}
+.hold.holding::after{width:100%;transition:width .8s linear}
+.seg .hb.on{background:var(--b)}
+#llave{font:28px 'Bowlby One';color:#9cc8ff;letter-spacing:.08em;-webkit-user-select:text;user-select:text}
+#volver{width:100%;min-height:56px;font-size:20px;margin:0 0 16px;background:var(--b)}
+.rec{display:grid}
+.rec summary{cursor:pointer;list-style:none}
+.rec[open]{gap:10px}
+.rec input{text-transform:uppercase}
+#print{display:none}
+@media print{
+ @page{size:1600px 900px;margin:0}
+ html,body{height:auto;overflow:visible;background:#fff!important;display:block}
+ body>*:not(#print){display:none!important}
+ #print{display:block}
+ #print .pg{position:relative;width:1600px;height:900px;overflow:hidden;break-after:page;page-break-after:always}
+ #print .slide{visibility:visible;opacity:1;transition:none}
+ #print .inkimg{position:absolute;left:0;top:0;width:1600px;height:900px;z-index:5}
+ #print .gctl,#print .fin,#print .chip b{display:none}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* graficadora grande y parámetro */
+.slide.gbig h2,.slide.gbig .gside{display:none}
+.slide.gbig .gbox{left:20px;top:20px;width:1560px;height:860px;z-index:4}
+.gctl .hb{font-size:15px;padding:7px 11px}
+.gpar{position:absolute;left:12px;top:12px;display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.7);border:2px solid #000;border-radius:10px;padding:6px 12px;font:600 18px Lexend;color:#fff}
+.gpar input{width:220px;accent-color:#36c46a}
+.gtip{font-size:18px!important;color:#6b8680}
