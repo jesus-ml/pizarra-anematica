@@ -36,6 +36,7 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']],packages:{
   <div id="mission" class="out"></div>
 </div>
 <div id="bar" role="toolbar" aria-label="Herramientas">
+  <button id="grip" class="ess" title="Arrastra para mover la barra" aria-label="Mover barra"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></button>
   <button id="mini" class="ess" title="Compactar barra" aria-label="Compactar barra"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
   <button id="prev" class="ess" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <span id="pos" class="out ess">1 / 5</span>
@@ -142,8 +143,8 @@ nota: texto pequeño al pie</pre></details>
     </div>
     <div class="pane" id="po">
       <h4>Opciones</h4>
-      <p>Barra de herramientas: ponla del lado contrario a tu mano para no tocarla con la palma.</p>
-      <div class="row seg" id="barpos"><button class="hb" data-bp="abajo">Abajo</button><button class="hb" data-bp="izquierda">Izquierda</button><button class="hb" data-bp="derecha">Derecha</button></div>
+      <p>Barra de herramientas: arrástrala desde los puntitos a donde quieras; al soltarla se pega al borde más cercano. Ponla del lado contrario a tu mano.</p>
+      <div class="row seg" id="barpos"><button class="hb" data-bp="bottom">Abajo</button><button class="hb" data-bp="top">Arriba</button><button class="hb" data-bp="left">Izquierda</button><button class="hb" data-bp="right">Derecha</button></div>
       <div class="row"><label><input type="checkbox" id="nohud"> Ocultar HUD (reloj, radar, estrellas)</label></div>
       <div class="row"><button class="hb" id="fs">Pantalla completa</button><button class="hb go" id="pdf2">Descargar notas (PDF)</button><button class="hb hold" id="reset" title="Mantén presionado">Reiniciar demo</button></div>
       <p style="color:#8fb3c9;font-size:14px">Los botones que borran cosas se mantienen presionados un momento para que no se activen por accidente. Mientras escribes con el stylus, los toques de la palma sobre los botones se ignoran.</p>

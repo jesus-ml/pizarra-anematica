@@ -227,15 +227,31 @@ $$('.mi[data-p]').forEach(b=>b.onclick=()=>{$$('.mi').forEach(x=>x.classList.tog
 function fullscreen(){const d=document,el=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;
  try{if(on){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const req=el.requestFullscreen||el.webkitRequestFullscreen;
   if(req){const r=req.call(el);if(r&&r.catch)r.catch(noFs);menu.classList.remove('on');return}}catch(e){}noFs()}
-function noFs(){document.body.classList.add('mini');savePrefs();help('Este navegador no deja pantalla completa. En iPhone: Compartir → Agregar a inicio y ábrela desde el ícono.')}
+function noFs(){document.body.classList.add('mini');savePrefs();placeBar();help('Este navegador no deja pantalla completa. En iPhone: Compartir → Agregar a inicio y ábrela desde el ícono.')}
 $('#fs').onclick=fullscreen;$('#fsb').onclick=fullscreen;
-$('#mini').onclick=()=>{document.body.classList.toggle('mini');savePrefs();fit()};
-function savePrefs(){try{localStorage.setItem(KEY+'-prefs',JSON.stringify({bp:barPos,mini:document.body.classList.contains('mini'),nohud:document.body.classList.contains('nohud')}))}catch(e){}}
-let barPos='abajo';
-function setBar(bp){barPos=bp;document.body.classList.remove('bar-izquierda','bar-derecha');if(bp!=='abajo')document.body.classList.add('bar-'+bp);$$('[data-bp]').forEach(b=>b.classList.toggle('on',b.dataset.bp===bp));savePrefs();fit()}
-$$('[data-bp]').forEach(b=>b.onclick=()=>setBar(b.dataset.bp));
+$('#mini').onclick=()=>{document.body.classList.toggle('mini');savePrefs();placeBar()};
+function savePrefs(){try{localStorage.setItem(KEY+'-prefs',JSON.stringify({edge:bar.edge,pos:bar.pos,mini:document.body.classList.contains('mini'),nohud:document.body.classList.contains('nohud')}))}catch(e){}}
+// Barra flotante: se arrastra desde el agarre y al soltarla se pega al borde más cercano (horizontal arriba/abajo, vertical a los lados).
+const barEl=$('#bar'),bar={edge:'bottom',pos:.5};
+function placeBar(){const vw=innerWidth,vh=innerHeight,m=8,e=bar.edge,v=e==='left'||e==='right';
+ barEl.classList.toggle('v',v);barEl.classList.toggle('h',!v);barEl.style.left='0px';barEl.style.top='0px';
+ const bw=barEl.offsetWidth,bh=barEl.offsetHeight,cl=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+ let x,y;if(v){x=e==='left'?m:vw-bw-m;y=cl(bar.pos*vh-bh/2,m,vh-bh-m)}else{y=e==='top'?m:vh-bh-m;x=cl(bar.pos*vw-bw/2,m,vw-bw-m)}
+ barEl.style.left=x+'px';barEl.style.top=y+'px';
+ const g=(v?bw:bh)+m*2;wrap.style.inset=e==='top'?g+'px 0 0 0':e==='bottom'?'0 0 '+g+'px 0':e==='left'?'0 0 0 '+g+'px':'0 '+g+'px 0 0';
+ $$('[data-bp]').forEach(b=>b.classList.toggle('on',b.dataset.bp===e))}
+function setEdge(e,pos){bar.edge=e;if(pos!==undefined)bar.pos=pos;placeBar();savePrefs()}
+$$('[data-bp]').forEach(b=>b.onclick=()=>setEdge(b.dataset.bp,.5));
+{const gp=$('#grip');let d=null;
+ gp.addEventListener('pointerdown',e=>{const r=barEl.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false};gp.setPointerCapture(e.pointerId);barEl.classList.add('drag');e.preventDefault()});
+ gp.addEventListener('pointermove',e=>{if(!d)return;d.moved=true;barEl.style.left=(e.clientX-d.dx)+'px';barEl.style.top=(e.clientY-d.dy)+'px'});
+ const drop=e=>{if(!d)return;barEl.classList.remove('drag');const vw=innerWidth,vh=innerHeight,x=e.clientX,y=e.clientY;
+  if(d.moved){const dist={left:x,right:vw-x,top:y,bottom:vh-y},edge=Object.keys(dist).sort((a,b)=>dist[a]-dist[b])[0];setEdge(edge,(edge==='left'||edge==='right')?y/vh:x/vw)}else placeBar();d=null};
+ gp.addEventListener('pointerup',drop);gp.addEventListener('pointercancel',drop)}
+addEventListener('resize',placeBar);
 $('#nohud').onchange=e=>{document.body.classList.toggle('nohud',e.target.checked);savePrefs()};
-try{const pr=JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}');if(pr.mini)document.body.classList.add('mini');if(pr.nohud){document.body.classList.add('nohud');$('#nohud').checked=true}setBar(pr.bp||'abajo')}catch(e){setBar('abajo')}
+try{const pr=JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}');if(pr.mini)document.body.classList.add('mini');if(pr.nohud){document.body.classList.add('nohud');$('#nohud').checked=true}
+ const old={abajo:'bottom',izquierda:'left',derecha:'right'};bar.edge=['top','bottom','left','right'].includes(pr.edge)?pr.edge:(old[pr.bp]||'bottom');bar.pos=typeof pr.pos==='number'?pr.pos:.5}catch(e){}
 /* ---------- descargar notas en PDF (vía imprimir → Guardar como PDF) ---------- */
 function exportar(){const P=$('#print');P.innerHTML='';const els=$$('#slides .slide');
  Object.values(plots).forEach(p=>p.full());
@@ -399,5 +415,5 @@ $$('#lobby input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter
 
 /* ---------- arranque ---------- */
 new ResizeObserver(fit).observe(wrap);
-setTool('view');render();fit();
+setTool('view');render();placeBar();fit();
 }

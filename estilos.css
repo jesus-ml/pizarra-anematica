@@ -129,14 +129,6 @@ body:not(.alumno) .solo-alumno,body.alumno .solo-profe,body.alumno #add,body.alu
 #mini svg{transition:transform .2s}
 body.mini #bar>*:not(.ess){display:none!important}
 body.mini #mini svg{transform:rotate(180deg)}
-body.bar-izquierda,body.bar-derecha{flex-direction:row}
-body.bar-izquierda #bar{order:-1}
-body.bar-izquierda #bar,body.bar-derecha #bar{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;width:calc(72px + env(safe-area-inset-left));overflow-y:auto;padding:max(10px,env(safe-area-inset-top)) 8px 10px;border-top:0;border-left:2px solid #000;border-right:2px solid #000}
-body.bar-izquierda #bar .lbl,body.bar-derecha #bar .lbl{display:none}
-body.bar-izquierda #bar .sep,body.bar-derecha #bar .sep{width:28px;height:2px;margin:3px 0}
-body.bar-izquierda #sws,body.bar-derecha #sws{flex-direction:column}
-body.bar-izquierda #pos,body.bar-derecha #pos{font-size:13px;min-width:0}
-body.bar-izquierda #radar{left:auto;right:14px}
 body.nohud #hud,body.nohud #radar{display:none}
 .hold{position:relative;overflow:hidden}
 .hold::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:#ff4fa3}
@@ -167,3 +159,25 @@ body.nohud #hud,body.nohud #radar{display:none}
 .gpar{position:absolute;left:12px;top:12px;display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.7);border:2px solid #000;border-radius:10px;padding:6px 12px;font:600 18px Lexend;color:#fff}
 .gpar input{width:220px;accent-color:#36c46a}
 .gtip{font-size:18px!important;color:#6b8680}
+
+/* barra flotante que se pega al borde elegido */
+body{display:block}
+#wrap{position:fixed;inset:0;transition:inset .2s}
+#bar{position:fixed;left:0;top:0;z-index:30;display:flex;gap:6px;align-items:center;padding:6px;border:2px solid #000;border-radius:16px;background:rgba(4,12,14,.94);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#bar.h{flex-direction:row;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px)}
+#bar.v{flex-direction:column;flex-wrap:nowrap;max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain}
+#bar.v .lbl{display:none}
+#bar.v .sep{width:28px;height:2px;margin:3px 0}
+#bar.v #sws{flex-direction:column}
+#bar.v #pos{font-size:13px;min-width:0}
+#bar.drag{transition:none;opacity:.85;cursor:grabbing}
+#grip{cursor:grab;touch-action:none;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#grip svg{fill:#9fc7bd;stroke:none}
+#bar.v #mini svg{transform:rotate(-90deg)}
+body.mini #bar.v #mini svg{transform:rotate(90deg)}
+/* barra vertical en dos columnas para que quepa completa */
+#bar.v{display:grid;grid-template-columns:repeat(2,44px);gap:6px;justify-items:center;align-content:start}
+#bar.v #grip,#bar.v #pos,#bar.v .sep,#bar.v #size{grid-column:1/-1}
+#bar.v #sws{display:contents}
+#bar.v .sep{width:90%}
+body.mini #bar.v{grid-template-columns:44px}
