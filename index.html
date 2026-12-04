@@ -54,10 +54,13 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']],packages:{
   <div class="lb">
     <h1 class="out">Pizarra<br>Anemática</h1>
     <div class="lcol">
-      <button class="mi big" id="crear">Crear sala</button>
-      <p class="lsub">Para el profe: crea la sala desde el dispositivo con el que vas a presentar.</p>
       <div class="join">
-        <span class="lbl2">Entrar a una sala</span>
+        <span class="lbl2">Soy el profe</span>
+        <button class="hb go" id="crear">Crear sala nueva</button>
+        <p class="lsub">Créala desde el dispositivo con el que vas a presentar.</p>
+      </div>
+      <div class="join">
+        <span class="lbl2">Soy alumno: entrar con código</span>
         <input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Código" aria-label="Código de sala">
         <input id="apodo" maxlength="20" autocomplete="nickname" placeholder="Tu apodo" aria-label="Apodo">
         <button class="hb go" id="entrar">Entrar</button>
@@ -116,7 +119,8 @@ nota: texto pequeño al pie</pre></details>
         <div class="row solo-profe"><label><input type="checkbox" id="lock"> Pausar la escritura de los alumnos</label></div>
         <div class="row solo-alumno"><label><input type="checkbox" id="follow" checked> Seguir la lámina del profe</label></div>
       </div>
-      <p id="livetxt">No estás en una sala. Recarga la página para crear una o entrar con código.</p>
+      <p id="livetxt">No estás en una sala todavía.</p>
+      <div class="row" id="noSala"><button class="hb go" id="crear2">Crear sala</button><button class="hb" id="abrirInicio">Entrar con código</button></div>
       <ul id="gente"></ul>
     </div>
     <div class="pane" id="po">

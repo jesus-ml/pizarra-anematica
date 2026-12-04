@@ -304,7 +304,7 @@ async function unirse(c,apodo){await conectar();c=String(c).toUpperCase().replac
   liveText(ids.length>1?`Sala ${sala}: ${ids.length} conectados.`:`Sala ${sala}: comparte el código o el enlace.`)};
  FB.onValue(R('jugadores'),s=>{jug=s.val()||{};gente()});FB.onValue(R('conectados'),s=>{cn=s.val()||{};gente()});
  history.replaceState(null,'','?sala='+sala);
- $('#code').textContent=sala;$('#salaInfo').hidden=false;
+ $('#code').textContent=sala;$('#salaInfo').hidden=false;$('#noSala').hidden=true;
  lobby.classList.remove('on');mission('Sala '+sala,admin?'Tú presentas':'Bienvenido, '+apodo)}
 $('#lock').onchange=e=>{if(sala&&admin)FB.set(R('permisos/escribir'),!e.target.checked).catch(()=>help('No se pudo cambiar'))};
 $('#copyLink').onclick=async()=>{const u=location.origin+location.pathname+'?sala='+sala;try{await navigator.clipboard.writeText(u);help('Enlace copiado')}catch(e){help(u)}};
@@ -319,6 +319,8 @@ $('#crear').onclick=async()=>{lmsg('Creando sala…');try{await crearSala()}catc
 $('#entrar').onclick=async()=>{const c=$('#codigo').value.trim(),a=$('#apodo').value.trim();if(c.length<4){lmsg('Escribe el código de 4 caracteres');return}if(!a){lmsg('Escribe tu apodo');return}
  try{localStorage.setItem(KEY+'-apodo',a)}catch(e){}lmsg('Entrando…');try{await unirse(c,a)}catch(e){lmsg(e.message)}};
 $('#solo').onclick=()=>lobby.classList.remove('on');
+$('#crear2').onclick=async()=>{liveText('Creando sala…');try{await crearSala();menu.classList.remove('on')}catch(e){liveText('No se pudo crear la sala: '+e.message)}};
+$('#abrirInicio').onclick=()=>{menu.classList.remove('on');lobby.classList.add('on')};
 $$('#lobby input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')$('#entrar').click()}));
 
 /* ---------- arranque ---------- */
