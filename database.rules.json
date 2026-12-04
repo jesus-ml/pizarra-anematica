@@ -13,7 +13,7 @@
         "respuestas": {
           "$q": {
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('partidas/' + $c + '/jugadores/' + $uid).exists() && root.child('partidas/' + $c + '/estado/fase').val() === 'pregunta' && root.child('partidas/' + $c + '/estado/qk').val() === $q",
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('partidas/' + $c + '/jugadores/' + $uid).exists() && ((root.child('partidas/' + $c + '/estado/fase').val() === 'pregunta' && root.child('partidas/' + $c + '/estado/qk').val() === $q) || (root.child('partidas/' + $c + '/estado/fase').val() === 'tarea' && root.child('partidas/' + $c + '/modo').val() === 'tarea' && now <= root.child('partidas/' + $c + '/cierre').val() && root.child('partidas/' + $c + '/preguntas/' + $q).exists() && (root.child('partidas/' + $c + '/dur').val() === 0 || (root.child('partidas/' + $c + '/inicios/' + $q + '/' + auth.uid).exists() && now <= root.child('partidas/' + $c + '/inicios/' + $q + '/' + auth.uid).val() + root.child('partidas/' + $c + '/dur').val() * 1000 + 3000))))",
               ".validate": "newData.hasChildren(['op', 'conf']) && newData.child('op').isNumber() && newData.child('op').val() >= 0 && newData.child('op').val() <= 3 && (newData.child('conf').val() === 50 || newData.child('conf').val() === 70 || newData.child('conf').val() === 90 || newData.child('conf').val() === 100)"
             }
           }
@@ -22,6 +22,14 @@
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
             ".validate": "newData.isBoolean()"
+          }
+        },
+        "inicios": {
+          "$q": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('partidas/' + $c + '/jugadores/' + $uid).exists() && root.child('partidas/' + $c + '/estado/fase').val() === 'tarea' && now <= root.child('partidas/' + $c + '/cierre').val()",
+              ".validate": "newData.val() === now"
+            }
           }
         }
       }
