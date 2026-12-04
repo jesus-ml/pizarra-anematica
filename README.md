@@ -1,6 +1,6 @@
 # Pizarra Anemática
 
-Presentación y pizarra para clase, con interfaz de videojuego, lápiz para tablet, graficadora animada y salas en vivo.
+Presentación y pizarra para clase, con estilo de nave espacial de caricatura (estrellas, mapa de la nave y astronautas originales de colores), lápiz para tablet, graficadora animada y salas en vivo.
 Autor: Jesus Morelos Lozada.
 
 ## Qué hace
