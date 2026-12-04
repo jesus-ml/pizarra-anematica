@@ -7,7 +7,7 @@ Autor: Jesus Morelos Lozada.
 
 - **Láminas** de portada, texto con fórmulas en LaTeX (MathJax), gráfica y pizarrón.
 - **Fondos para escribir:** blanco, renglones, cuadrícula u oscuro.
-- **Lápiz** con presión, resaltador, borrador por trazo, deshacer y modo «solo stylus» (la palma no escribe).
+- **Tinta tipo app de notas** (perfect-freehand): pluma, bolígrafo, lápiz con grano y plumón; toca otra vez el lápiz para elegir. Usa la presión del stylus. Resaltador, borrador por trazo, deshacer y modo «solo stylus» (la palma no escribe).
 - **Graficadora:** escribe `x^3 - 2x`, `3sin(2x)`, `e^-x`... Las curvas se dibujan animadas. Modos: Recorrido, Tangente, Secante → tangente (h tiende a 0), f '(x), Raíces y extremos, Área y sumas de Riemann. Usa la letra `a` como parámetro con deslizador (o anímalo con ▶ a). El botón ⤢ la pone a toda la lámina.
 - **Pantalla completa** con el botón de la barra o la tecla F; en iPhone, agrégala a la pantalla de inicio. La barra flota: arrástrala desde los puntitos y se pega al borde que elijas (horizontal arriba o abajo, vertical a los lados). También se compacta.
 - **Descargar notas:** botón Notas → Guardar como PDF, una página por lámina con todo lo escrito.

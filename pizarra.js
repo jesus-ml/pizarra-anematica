@@ -1,12 +1,13 @@
 // Pizarra Anemática: presentación + pizarra con lápiz, graficadora animada y salas en vivo con Firebase.
 import { firebaseConfig, IA_URL } from "./config.js";
+import { getStroke } from "./vendor/perfect-freehand.mjs";
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const W=1600,H=900,KEY='pizarra-hud-v1';
 const PAPERS=[['blanco','Blanco','#fff'],['renglones','Renglones','repeating-linear-gradient(#fff 0 14px,#9cc4ec 14px 16px)'],['cuadricula','Cuadrícula','#fff linear-gradient(#cfe0dc 1px,transparent 1px) 0 0/14px 14px'],['oscuro','Oscuro','#0b2b30']];
-const INK=['#14202b','#ffffff','#2f8cff','#0e8a6a','#ff4fa3'],SIZES=[['Fino',3],['Medio',6],['Grueso',11]],FC=['#36e08a','#3aa0ff','#ff4fa3','#7ef0ff'];
+const INK=['#14202b','#ffffff','#2f8cff','#0e8a6a','#ff4fa3'],SIZES=[['Fino',3],['Medio',5],['Grueso',9]],FC=['#36e08a','#3aa0ff','#ff4fa3','#7ef0ff'];
 const DEMO=()=>[
  {id:uid(),type:'title',paper:'oscuro',kicker:'Cálculo diferencial',title:'La derivada',subtitle:'Misión 1: de la recta secante a la recta tangente'},
  {id:uid(),type:'text',paper:'blanco',title:'¿Qué mide la derivada?',bullets:['La rapidez con la que cambia una cantidad','Geométricamente, la pendiente de la recta tangente','Se construye como el límite de pendientes secantes'],formula:"f'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}",note:''},
@@ -149,32 +150,44 @@ function makePlot(el,s){
 function fit(){const r=wrap.getBoundingClientRect(),pad=Math.min(16,r.width*.02);scale=Math.min((r.width-pad*2)/W,(r.height-pad*2)/H);
  stage.style.transform=`translate(${(r.width-W*scale)/2}px,${(r.height-H*scale)/2}px) scale(${scale})`;k=Math.max(1,scale*(window.devicePixelRatio||1));
  cv.width=Math.round(W*k);cv.height=Math.round(H*k);cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(k,0,0,k,0,0);Object.values(plots).forEach(p=>p.size());draw()}
-function seg(s,from){const p=s.p;inkCtx.lineCap='round';inkCtx.lineJoin='round';inkCtx.strokeStyle=s.c;
- for(let i=Math.max(1,from);i<p.length;i++){const a=p[i-1],b=p[i],z=p[i-2]||a;inkCtx.lineWidth=s.w*(a[2]+b[2])/2;inkCtx.beginPath();
-  inkCtx.moveTo(i===1?a[0]:(z[0]+a[0])/2,i===1?a[1]:(z[1]+a[1])/2);inkCtx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);if(i===p.length-1)inkCtx.lineTo(b[0],b[1]);inkCtx.stroke()}}
-function drawStroke(s){if(!s.p||!s.p.length)return;
- if(s.t==='hl'){inkCtx.globalAlpha=.32;inkCtx.lineCap='round';inkCtx.lineJoin='round';inkCtx.strokeStyle=s.c;inkCtx.lineWidth=s.w*4;inkCtx.beginPath();inkCtx.moveTo(s.p[0][0],s.p[0][1]);for(const q of s.p)inkCtx.lineTo(q[0],q[1]);inkCtx.stroke();inkCtx.globalAlpha=1;return}
- if(s.p.length===1){inkCtx.fillStyle=s.c;inkCtx.beginPath();inkCtx.arc(s.p[0][0],s.p[0][1],s.w*s.p[0][2]/2+.5,0,7);inkCtx.fill();return}seg(s,1)}
+// Tinta tipo app de notas: el trazo se suaviza y se rellena como contorno (perfect-freehand), con estilos de pluma.
+const PLUMAS={
+ pluma:{n:'Pluma',m:1,a:1,o:{thinning:.6,smoothing:.5,streamline:.32,end:{taper:8}}},
+ boli:{n:'Bolígrafo',m:.9,a:1,o:{thinning:.12,smoothing:.5,streamline:.32}},
+ lapiz:{n:'Lápiz',m:1,a:.92,o:{thinning:.35,smoothing:.45,streamline:.3},grano:true},
+ plumon:{n:'Plumón',m:2.1,a:.96,o:{thinning:0,smoothing:.6,streamline:.55}},
+ hl:{n:'Resaltador',m:4,a:.32,o:{thinning:0,smoothing:.7,streamline:.6}}};
+let penKind='pluma';
+const grains=new Map();
+function grain(c,col){const key=col;if(grains.has(key))return grains.get(key);const g=document.createElement('canvas');g.width=g.height=64;const x=g.getContext('2d');
+ for(let i=0;i<2600;i++){x.globalAlpha=.25+Math.random()*.75;x.fillStyle=col;x.fillRect(Math.random()*64,Math.random()*64,1.2,1.2)}const pat=c.createPattern(g,'repeat');grains.set(key,pat);return pat}
+function outline(s,done){const P=PLUMAS[s.t==='hl'?'hl':(PLUMAS[s.k]?s.k:'pluma')],sim=!s.p.some(q=>q[2]!==.5);
+ const pts=getStroke(s.p,{size:s.w*P.m*1.25,simulatePressure:sim,last:done,...P.o});if(!pts.length)return null;
+ let d='M'+pts[0][0].toFixed(2)+' '+pts[0][1].toFixed(2)+' Q';for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];d+=a[0].toFixed(2)+' '+a[1].toFixed(2)+' '+((a[0]+b[0])/2).toFixed(2)+' '+((a[1]+b[1])/2).toFixed(2)+' '}
+ return{path:new Path2D(d+'Z'),P}}
+function drawStroke(s){if(!s.p||!s.p.length)return;const done=s!==live&&!tmp[s.id];
+ let o=done&&s._o;if(!o){o=outline(s,done);if(!o)return;if(done)s._o=o}
+ inkCtx.save();inkCtx.globalAlpha=o.P.a;inkCtx.fillStyle=o.P.grano?grain(inkCtx,s.c):s.c;inkCtx.fill(o.path);inkCtx.restore()}
 function draw(){ctx.clearRect(0,0,W,H);const id=slide()&&slide().id;for(const s of ofSlide(id))drawStroke(s);for(const s of Object.values(tmp))if(s.slide===id)drawStroke(s);if(live)drawStroke(live);$('#ammo').textContent=ofSlide(id).length}
 // Un trazo viaja como texto compacto "x,y,presión;x,y,presión;..." para que quepa bien en Firebase.
-const enc=p=>p.map(q=>Math.round(q[0])+','+Math.round(q[1])+','+Math.round(q[2]*100)).join(';');
-const dec=t=>String(t||'').split(';').map(z=>z.split(',').map(Number)).filter(a=>a.length===3&&a.every(isFinite)).map(a=>[a[0],a[1],a[2]/100]);
-const pack=s=>({by:s.by||'',c:s.c,w:s.w,t:s.t,o:s.o,p:enc(s.p)});
-const unpack=(id,slideId,d)=>({id,slide:String(slideId),by:String(d.by||''),c:/^#[0-9a-f]{6}$/i.test(d.c)?d.c:'#14202b',w:Math.min(20,+d.w||3),t:d.t==='hl'?'hl':'pen',o:+d.o||0,p:dec(d.p)});
+const enc=p=>p.map(q=>(Math.round(q[0]*10)/10)+','+(Math.round(q[1]*10)/10)+','+Math.round(q[2]*100)).join(';');
+const dec=t=>String(t||'').split(';').map(z=>z.split(',').map(Number)).filter(a=>a.length===3&&a.every(isFinite)).map(a=>[a[0],a[1],Math.min(1,Math.max(.05,a[2]/100))]);
+const pack=s=>({by:s.by||'',c:s.c,w:s.w,t:s.t,k:s.k||'pluma',o:s.o,p:enc(s.p)});
+const unpack=(id,slideId,d)=>({id,slide:String(slideId),by:String(d.by||''),c:/^#[0-9a-f]{6}$/i.test(d.c)?d.c:'#14202b',w:Math.min(20,+d.w||3),t:d.t==='hl'?'hl':'pen',k:PLUMAS[d.k]&&d.k!=='hl'?d.k:'pluma',o:+d.o||0,p:dec(d.p)});
 function addStroke(s){strokes.set(s.id,s);mine.push(s.id);if(sala)net.addStroke(s);else saveLocal()}
 function delStrokes(ids){ids.forEach(id=>{const s=strokes.get(id);if(!s)return;if(sala&&!admin&&s.by&&s.by!==fb.uid)return;strokes.delete(id);if(sala)net.delStroke(s)});if(!sala)saveLocal();draw()}
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
-const press=e=>e.pointerType==='pen'?Math.max(.15,e.pressure||.5)*1.6:1;
+const press=e=>e.pointerType==='pen'?Math.max(.05,Math.min(1,e.pressure||.5)):.5;
 function erase(x,y){const hit=ofSlide(slide().id).filter(s=>s.p.some(q=>Math.hypot(q[0]-x,q[1]-y)<18+s.w*(s.t==='hl'?2:.5))).map(s=>s.id);if(hit.length)delStrokes(hit)}
 let lastEmit=0,penDown=false,guardUntil=0;
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='pen'){penDown=true;if(!palm){palm=true;syncPalm()}}
  if(palm&&e.pointerType==='touch')return;
- cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);
+ try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pt(e);
  if(tool==='er'){live={t:'er'};erase(x,y);return}
  if(sala&&!canWrite){help('El profe pausó la escritura');live=null;return}
- live={id:uid(),slide:slide().id,by:fb?fb.uid:'',t:tool,c:color,w:SIZES[si][1],o:Date.now(),p:[[x,y,press(e)]]};draw()});
-cv.addEventListener('pointermove',e=>{if(!live)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
- for(const ev of evs){const[x,y]=pt(ev);if(live.t==='er'){erase(x,y);continue}const l=live.p[live.p.length-1];if(Math.hypot(x-l[0],y-l[1])>.8)live.p.push([x,y,l[2]*.6+press(ev)*.4])}
+ live={id:uid(),slide:slide().id,by:fb?fb.uid:'',t:tool,k:penKind,c:color,w:SIZES[si][1],o:Date.now(),p:[[x,y,press(e)]]};draw()});
+cv.addEventListener('pointermove',e=>{if(!live)return;let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];
+ for(const ev of evs){const[x,y]=pt(ev);if(live.t==='er'){erase(x,y);continue}const l=live.p[live.p.length-1];if(Math.hypot(x-l[0],y-l[1])>.4)live.p.push([x,y,press(ev)])}
  if(live.t!=='er'){draw();if(performance.now()-lastEmit>90)stream(false)}});
 function stream(done){if(!sala||!live||live.t==='er')return;lastEmit=performance.now();net.liveStroke(live,done)}
 function end(e){if(e.pointerType==='pen'){penDown=false;guardUntil=performance.now()+900}
@@ -197,7 +210,18 @@ function show(i,quiet){const prev=cur;cur=Math.max(0,Math.min(deck.length-1,i));
  Object.entries(plots).forEach(([id,p])=>id===slide().id?p.start():p.stop());hud();draw();
  if(!quiet&&prev!==cur){if(cur===deck.length-1&&deck.length>1&&!won){won=true;mission('¡Clase superada!','RESPETO +')}else if(slide().title&&slide().type!=='board')mission(slide().title)}
  if(admin&&sala&&!quiet)pushState()}
-$$('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+$$('[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='pen'&&tool==='pen'){togglePens();return}setTool(b.dataset.t);if(b.dataset.t==='pen'&&!penTip){penTip=1;help('Toca otra vez el lápiz para elegir pluma, bolígrafo, lápiz o plumón')}});
+let penTip=0;const pens=$('#pens');
+pens.innerHTML=Object.entries(PLUMAS).filter(([k])=>k!=='hl').map(([k,v])=>`<button class="pk" data-k="${k}"><canvas width="120" height="36"></canvas><span>${v.n}</span></button>`).join('')+`<div class="pszs">${SIZES.map(([n],i)=>`<button class="hb" data-sz="${i}">${n}</button>`).join('')}</div>`;
+function previews(){pens.querySelectorAll('.pk').forEach(b=>{const c=b.querySelector('canvas'),x=c.getContext('2d');x.clearRect(0,0,120,36);const pts=[];for(let i=0;i<=40;i++){const t=i/40;pts.push([8+t*104,18+Math.sin(t*Math.PI*2)*9,.25+.75*Math.sin(t*Math.PI)])}
+ const keep=inkCtx;inkCtx=x;drawStroke({id:'pv',p:pts,c:'#eafff4',w:SIZES[si][1],t:'pen',k:b.dataset.k});inkCtx=keep;b.classList.toggle('on',b.dataset.k===penKind)});pens.querySelectorAll('[data-sz]').forEach(b=>b.classList.toggle('on',+b.dataset.sz===si))}
+function togglePens(force){const on=force!==undefined?force:!pens.classList.contains('on');pens.classList.toggle('on',on);if(!on)return;previews();
+ const r=$('[data-t=pen]').getBoundingClientRect(),pw=pens.offsetWidth,ph=pens.offsetHeight,vw=innerWidth,vh=innerHeight,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let x,y;if(bar.edge==='left'){x=r.right+10;y=r.top}else if(bar.edge==='right'){x=r.left-pw-10;y=r.top}else if(bar.edge==='top'){x=r.left;y=r.bottom+10}else{x=r.left;y=r.top-ph-10}
+ pens.style.left=cl(x,8,vw-pw-8)+'px';pens.style.top=cl(y,8,vh-ph-8)+'px'}
+pens.addEventListener('click',e=>{const k=e.target.closest('[data-k]'),z=e.target.closest('[data-sz]');if(k){penKind=k.dataset.k;try{localStorage.setItem(KEY+'-pluma',penKind)}catch(_){}togglePens(false)}if(z){si=+z.dataset.sz;$('#size').textContent=SIZES[si][0];previews()}});
+document.addEventListener('pointerdown',e=>{if(pens.classList.contains('on')&&!e.target.closest('#pens,[data-t=pen]'))togglePens(false)});
+try{const pk=localStorage.getItem(KEY+'-pluma');if(PLUMAS[pk]&&pk!=='hl')penKind=pk}catch(e){}
 $('#sws').innerHTML=INK.map((c,i)=>`<button class="sw${c===color?' on':''}" data-c="${i}" style="background:${c}" aria-label="Color ${i+1}"></button>`).join('');
 $$('.sw').forEach(b=>b.onclick=()=>{color=INK[+b.dataset.c];$$('.sw').forEach(x=>x.classList.toggle('on',x===b));if(tool==='view'||tool==='er')setTool('pen')});
 $('#size').onclick=()=>{si=(si+1)%SIZES.length;$('#size').textContent=SIZES[si][0]};
