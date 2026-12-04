@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pizarra Anemática</title>
+<meta name="description" content="Presentación y pizarra en vivo con graficadora animada">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Lexend:wght@400;600;700;800&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<script>
+window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']],packages:{'[-]':['html','bbox']}},svg:{fontCache:'global'},startup:{typeset:true}};
+</script>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage" class="view"><div id="slides"></div><canvas id="ink"></canvas></div>
+  <div id="hud">
+    <div id="stats">
+      <div id="clock" class="out">00:00</div>
+      <div class="barw" title="Avance de la clase"><i id="prog"></i></div>
+      <div id="money" class="out">01/05</div>
+      <div id="stars" title="Personas en vivo"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+    </div>
+    <div id="wpn"><svg id="wicon" viewBox="0 0 24 24"></svg><span id="ammo" class="out">0</span></div>
+  </div>
+  <div id="radar" title="Ir a una lámina"><span class="n out">N</span><span class="me"></span></div>
+  <div id="help"></div>
+  <div id="mission" class="out"></div>
+</div>
+<div id="bar" role="toolbar" aria-label="Herramientas">
+  <button id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span id="pos" class="out">1 / 5</span>
+  <button id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <span class="sep"></span>
+  <button data-t="view" class="on" title="Presentar (V)"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-6 1-3 6z"/></svg><span class="lbl">Mano</span></button>
+  <button data-t="pen" title="Lápiz (P)"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg><span class="lbl">Lápiz</span></button>
+  <button data-t="hl" title="Resaltador (H)"><svg viewBox="0 0 24 24"><path d="M9 15l-4 5h6l2-2M8 14l7-10 5 4-8 10z"/></svg><span class="lbl">Resaltar</span></button>
+  <button data-t="er" title="Borrador (E)"><svg viewBox="0 0 24 24"><path d="M8 20h12M5 15l8-9 6 6-7 8H9z"/></svg><span class="lbl">Borrar</span></button>
+  <span class="sep"></span>
+  <span id="sws" style="display:inline-flex;gap:6px"></span>
+  <button id="size" title="Grosor">Fino</button>
+  <span class="sep"></span>
+  <button id="undo" title="Deshacer (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7H4V2M4 7a9 9 0 1 1-1 7"/></svg></button>
+  <button id="clear" title="Limpiar lámina (toca dos veces)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+  <button id="paper" title="Cambiar fondo de la lámina"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><span class="lbl">Fondo</span></button>
+  <button id="add" title="Hoja nueva"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Hoja</span></button>
+  <button id="addg" title="Graficadora"><svg viewBox="0 0 24 24"><path d="M3 20h18M4 4v16M6 16c4 0 5-10 8-10s3 6 6 6"/></svg><span class="lbl">Gráfica</span></button>
+  <button id="palm" title="Solo el stylus escribe">✎<span class="lbl">Stylus</span></button>
+  <button id="openmenu" title="Menú (M)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lbl">Menú</span></button>
+</div>
+<div id="lobby" class="on" role="dialog" aria-label="Inicio">
+  <div class="lb">
+    <h1 class="out">Pizarra<br>Anemática</h1>
+    <div class="lcol">
+      <button class="mi big" id="crear">Crear sala</button>
+      <p class="lsub">Para el profe: crea la sala desde el dispositivo con el que vas a presentar.</p>
+      <div class="join">
+        <span class="lbl2">Entrar a una sala</span>
+        <input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Código" aria-label="Código de sala">
+        <input id="apodo" maxlength="20" autocomplete="nickname" placeholder="Tu apodo" aria-label="Apodo">
+        <button class="hb go" id="entrar">Entrar</button>
+      </div>
+      <button class="mi" id="solo">Usar sin sala</button>
+      <p id="lmsg" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+<div id="menu" role="dialog" aria-label="Menú">
+  <nav>
+    <h3 class="out">Pausa</h3>
+    <button class="mi on solo-profe" data-p="pb">Armar presentación</button>
+    <button class="mi" data-p="pf">Fondo de lámina</button>
+    <button class="mi" data-p="pv">En vivo</button>
+    <button class="mi" data-p="po">Opciones</button>
+    <button class="mi" id="resume">Reanudar</button>
+  </nav>
+  <section>
+    <div class="pane on" id="pb">
+      <h4>Pega tu teoría</h4>
+      <p>Tres caminos: arma con el formato de abajo, copia un prompt para Claude y pega aquí el JSON que te dé, o usa tu propia IA si configuraste el Worker.</p>
+      <textarea id="theory" placeholder="Ej. La regla de la cadena: si y = f(g(x)) entonces dy/dx = f'(g(x)) g'(x)..."></textarea>
+      <div class="row">
+        <label>Láminas <input id="nsl" type="number" min="3" max="20" value="8" style="width:70px;font:16px Lexend;padding:8px;border-radius:8px;border:2px solid #000;background:#06141a;color:#fff"></label>
+        <label><input type="radio" name="how" value="rep" checked> Reemplazar</label>
+        <label><input type="radio" name="how" value="app"> Agregar al final</label>
+      </div>
+      <div class="row">
+        <button class="hb go" id="buildAI">Armar con IA</button>
+        <button class="hb" id="copyPrompt">Copiar prompt para Claude</button>
+        <button class="hb" id="importJSON">Importar JSON</button>
+        <button class="hb" id="buildFmt">Armar con formato</button>
+      </div>
+      <div id="status" aria-live="polite"></div>
+      <details><summary style="cursor:pointer;color:#9cc8ff">Formato</summary>
+<pre class="fmt"># Título de portada
+## Título de lámina
+- viñeta con $x^2$ en línea
+$$ f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h} $$
+graf: x^2, sin(x)
+pizarra: renglones
+nota: texto pequeño al pie</pre></details>
+    </div>
+    <div class="pane" id="pf">
+      <h4>Fondo de la lámina actual</h4>
+      <p>Renglones y cuadrícula sirven de guía para escribir derecho con el lápiz.</p>
+      <div class="papers" id="papers"></div>
+    </div>
+    <div class="pane" id="pv">
+      <h4>Sala en vivo</h4>
+      <div id="salaInfo" hidden>
+        <p>Código de la sala</p>
+        <div id="code" class="out">----</div>
+        <div class="row"><button class="hb go" id="copyLink">Copiar enlace</button><button class="hb" id="leave">Salir de la sala</button></div>
+        <div class="row solo-profe"><label><input type="checkbox" id="lock"> Pausar la escritura de los alumnos</label></div>
+        <div class="row solo-alumno"><label><input type="checkbox" id="follow" checked> Seguir la lámina del profe</label></div>
+      </div>
+      <p id="livetxt">No estás en una sala. Recarga la página para crear una o entrar con código.</p>
+      <ul id="gente"></ul>
+    </div>
+    <div class="pane" id="po">
+      <h4>Opciones</h4>
+      <div class="row"><button class="hb" id="fs">Pantalla completa</button><button class="hb" id="reset">Reiniciar demo</button></div>
+      <p style="color:#8fb3c9;font-size:14px">Teclas: flechas para avanzar, P lápiz, H resaltador, E borrador, V mano, M menú, Ctrl+Z deshacer.</p>
+    </div>
+  </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<script type="module" src="pizarra.js"></script>
+</body>
+</html>

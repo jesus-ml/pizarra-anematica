@@ -1,0 +1,62 @@
+{
+  "rules": {
+    "partidas": {
+      "$c": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || data.child('owner').val() === auth.uid)",
+        "jugadores": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('partidas/' + $c + '/owner').exists()",
+            ".validate": "newData.hasChildren(['apodo']) && newData.child('apodo').isString() && newData.child('apodo').val().length > 0 && newData.child('apodo').val().length <= 20 && (!newData.hasChild('de') || (newData.child('de').isString() && root.child('partidas/' + $c + '/jugadores/' + newData.child('de').val()).child('apodo').val() === newData.child('apodo').val() && !root.child('partidas/' + $c + '/jugadores/' + newData.child('de').val()).child('de').exists() && !root.child('partidas/' + $c + '/conectados/' + newData.child('de').val()).exists()))"
+          }
+        },
+        "respuestas": {
+          "$q": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('partidas/' + $c + '/jugadores/' + $uid).exists() && root.child('partidas/' + $c + '/estado/fase').val() === 'pregunta' && root.child('partidas/' + $c + '/estado/qk').val() === $q",
+              ".validate": "newData.hasChildren(['op', 'conf']) && newData.child('op').isNumber() && newData.child('op').val() >= 0 && newData.child('op').val() <= 3 && (newData.child('conf').val() === 50 || newData.child('conf').val() === 70 || newData.child('conf').val() === 90 || newData.child('conf').val() === 100)"
+            }
+          }
+        },
+        "conectados": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      }
+    },
+    "pizarras": {
+      "$c": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || data.child('owner').val() === auth.uid)",
+        "jugadores": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('pizarras/' + $c + '/owner').exists()",
+            ".validate": "newData.hasChildren(['apodo']) && newData.child('apodo').isString() && newData.child('apodo').val().length > 0 && newData.child('apodo').val().length <= 20"
+          }
+        },
+        "conectados": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "trazos": {
+          "$s": {
+            "$t": {
+              ".write": "auth != null && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid)) && root.child('pizarras/' + $c + '/jugadores/' + auth.uid).exists() && root.child('pizarras/' + $c + '/permisos/escribir').val() === true",
+              ".validate": "$s.length <= 24 && $t.length <= 24 && newData.hasChildren(['by', 'c', 'w', 't', 'p']) && newData.child('by').isString() && newData.child('c').isString() && newData.child('c').val().length <= 9 && newData.child('w').isNumber() && newData.child('w').val() <= 20 && (newData.child('t').val() === 'pen' || newData.child('t').val() === 'hl') && newData.child('p').isString() && newData.child('p').val().length <= 60000"
+            }
+          }
+        },
+        "vivo": {
+          "$t": {
+            ".write": "auth != null && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && data.child('by').val() === auth.uid)) && root.child('pizarras/' + $c + '/jugadores/' + auth.uid).exists() && root.child('pizarras/' + $c + '/permisos/escribir').val() === true",
+            ".validate": "newData.hasChildren(['by', 'c', 'w', 't', 'p']) && newData.child('by').isString() && newData.child('c').isString() && newData.child('c').val().length <= 9 && newData.child('w').isNumber() && newData.child('w').val() <= 20 && (newData.child('t').val() === 'pen' || newData.child('t').val() === 'hl') && newData.child('p').isString() && newData.child('s').isString() && newData.child('p').val().length <= 20000"
+          }
+        }
+      }
+    }
+  }
+}

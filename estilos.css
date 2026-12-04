@@ -1,0 +1,123 @@
+/* VOICE: videojuego de mundo abierto de los 2000 llevado al salón; serio en la lámina, juguetón en el HUD
+   IDEA: la clase es una misión; la lámina es el mundo y alrededor vive el HUD (reloj, radar, barra, estrellas)
+   PICTURE: lámina 16:9 al centro; HUD en esquinas; graficadora neón que se dibuja sola
+   COLOUR and TYPE: negro, verde dinero #36c46a, azul #2f8cff, magenta de acento; Pirata One, Bowlby One, Lexend
+   LAYOUT: escenario a pantalla completa, barra de armas abajo, menú de pausa a pantalla completa */
+:root{color-scheme:dark;--g:#36c46a;--gd:#0e8a6a;--b:#2f8cff;--m:#ff4fa3;--hud:rgba(4,10,12,.78);--line:rgba(140,255,200,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#020607 radial-gradient(120% 90% at 50% 0%,#0c2a2c,#020607 70%);color:#eafff4;font:16px/1.5 Lexend,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+.out{text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 3px 0 #000}
+#wrap{flex:1;position:relative;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px #000,0 20px 60px rgba(0,0,0,.6)}
+.slide{position:absolute;inset:0;padding:80px 100px;visibility:hidden;opacity:0;transition:opacity .25s;color:#0f1d1c}
+.slide.on{visibility:visible;opacity:1}
+.p-blanco{background:#fff}
+.p-cuadricula{background-color:#fff;background-image:linear-gradient(#e2ecea 1px,transparent 1px),linear-gradient(90deg,#e2ecea 1px,transparent 1px);background-size:40px 40px}
+.p-renglones{background:#fff repeating-linear-gradient(180deg,transparent 0 58px,#c4dcf2 58px 60px);background-position:0 30px}
+.p-renglones::before{content:"";position:absolute;left:140px;top:0;bottom:0;width:3px;background:#8fd9b4}
+.p-oscuro{background:radial-gradient(90% 80% at 30% 20%,#0f3436,#04121a 75%);color:#e8fff6}
+.slide h2{font:700 64px/1.05 Lexend,sans-serif;margin:0 0 30px;color:var(--gd);max-width:1300px;position:relative}
+.p-oscuro h2{color:#7ef2c4}
+.slide ul{margin:0;padding:0;list-style:none;max-width:1250px;position:relative}
+.slide li{font-size:36px;line-height:1.35;margin:0 0 22px;padding-left:46px;position:relative}
+.slide li::before{content:"";position:absolute;left:4px;top:.45em;width:18px;height:18px;background:var(--g);transform:rotate(45deg);box-shadow:3px 3px 0 #0b3b2a}
+.fx{font-size:46px;margin:36px 0;color:var(--b);position:relative}
+.p-oscuro .fx{color:#8cc4ff}
+.note{position:absolute;left:100px;bottom:60px;font-size:24px;color:#567;max-width:1100px}
+.p-oscuro .note{color:#8fb7ae}
+.ttl{position:absolute;inset:0;padding:110px 110px}
+.kick{font:28px 'Bowlby One',sans-serif;color:var(--g);margin:0 0 6px}
+.ttl h1{font:400 170px/.92 'Pirata One',serif;margin:0;color:#fff;max-width:1200px;text-shadow:4px 4px 0 #000,-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,0 0 40px rgba(54,196,106,.45)}
+.ttl .sub{font-size:34px;margin:26px 0 0;color:#bfe9d6;max-width:900px}
+.sky{position:absolute;left:0;right:0;bottom:0;height:330px}
+.gbox{position:absolute;left:620px;top:150px;width:900px;height:620px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #000,0 0 30px rgba(47,140,255,.25)}
+.gbox canvas{position:absolute;left:0;top:0;touch-action:none;cursor:grab}
+.gctl{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.gside{position:absolute;left:100px;top:170px;width:480px}
+.gside p{font-size:26px;margin:0 0 18px;line-height:1.4}
+.chip{display:flex;align-items:center;gap:10px;font:600 26px Lexend;padding:10px 14px;border-radius:12px;border:2px solid #cfe2dd;margin:0 0 10px;background:#fff;cursor:pointer;color:#10201f}
+.chip.sel{border-color:#10201f;box-shadow:4px 4px 0 #10201f}
+.chip i{width:18px;height:18px;border-radius:50%;flex:none}
+.chip b{margin-left:auto;font-weight:600;color:#889;padding:0 6px}
+.fin{display:flex;gap:8px;margin:14px 0 22px}
+.fin input{flex:1;font:600 24px Lexend;padding:10px 14px;border-radius:12px;border:2px solid #10201f;background:#fff;color:#10201f}
+.hb,.fin button{font:16px 'Bowlby One',sans-serif;color:#fff;background:rgba(3,12,14,.85);border:2px solid #000;border-radius:10px;padding:8px 14px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.fin button{font-size:20px;background:var(--gd)}
+.hb.on{background:var(--b);box-shadow:inset 0 0 0 1px #9cc8ff}
+canvas#ink{position:absolute;left:0;top:0;touch-action:none;z-index:5}
+#stage.view canvas#ink{pointer-events:none}
+/* HUD */
+#hud{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:20;display:flex;gap:12px;align-items:flex-start;pointer-events:none}
+#wpn{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2b3b3d,#060b0c);border:3px solid #000;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);display:grid;place-items:center;position:relative}
+#wpn svg{width:38px;height:38px;fill:none;stroke:#eafff4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ammo{position:absolute;bottom:-6px;right:-4px;font:15px 'Bowlby One';color:#fff}
+#stats{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#clock{font:34px/1 'Bowlby One';color:#fff}
+.barw{width:150px;height:12px;border:2px solid #000;background:#0d2b1c}
+.barw>i{display:block;height:100%;background:linear-gradient(#5fe08a,#249a4c);width:0;transition:width .4s}
+#money{font:30px/1 'Bowlby One';color:var(--g)}
+#stars{font-size:22px;letter-spacing:2px;line-height:1}
+#stars span{color:#2a3436;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
+#stars span.lit{color:#ffffff;text-shadow:0 0 8px #9cc8ff,1px 1px 0 #000,-1px -1px 0 #000}
+#radar{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:14px;width:130px;height:130px;z-index:20;border-radius:50%;background:radial-gradient(circle,#173e2c,#071a12 70%);border:4px solid #000;box-shadow:inset 0 0 0 2px #3b5;overflow:hidden;cursor:pointer}
+#radar .dot{position:absolute;width:12px;height:12px;margin:-6px;border-radius:2px;background:#2f8cff;border:2px solid #000}
+#radar .dot.cur{background:#fff;animation:bl 1s infinite}
+#radar .me{position:absolute;left:50%;top:50%;width:0;height:0;margin:-9px -7px;border:7px solid transparent;border-bottom:16px solid #fff;filter:drop-shadow(1px 1px 0 #000)}
+#radar .n{position:absolute;left:50%;top:2px;transform:translateX(-50%);font:12px 'Bowlby One';color:#fff}
+@keyframes bl{50%{opacity:.25}}
+#help{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:21;max-width:min(360px,60vw);background:rgba(0,0,0,.82);border:2px solid #000;padding:10px 14px;font-size:15px;line-height:1.4;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none}
+#help.on{opacity:1;transform:none}
+#mission{position:absolute;left:0;right:0;bottom:22%;text-align:center;z-index:22;font:400 clamp(34px,6vw,76px)/1 'Pirata One',serif;color:#fff;opacity:0;transition:opacity .35s;pointer-events:none;padding:0 20px}
+#mission.on{opacity:1}
+#mission small{display:block;font:clamp(16px,2.4vw,28px) 'Bowlby One';color:var(--g);margin-top:10px}
+/* barra de armas */
+#bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#071112,#020607);border-top:2px solid #000;box-shadow:0 -1px 0 var(--line);z-index:30}
+#bar button{min-width:44px;height:44px;border-radius:10px;border:2px solid #000;background:#0b1a1b;color:#eafff4;font:14px 'Bowlby One',sans-serif;padding:0 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 0 0 1px var(--line)}
+#bar button.on{background:var(--gd);box-shadow:inset 0 0 0 1px #8ff0c0}
+#bar button:focus-visible,.mi:focus-visible,.hb:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+#bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sep{width:2px;height:28px;background:#000;box-shadow:1px 0 0 var(--line);margin:0 3px}
+.sw{width:30px!important;min-width:30px!important;height:30px!important;border-radius:50%!important;padding:0!important}
+.sw.on{outline:3px solid #fff;outline-offset:2px}
+#pos{font:16px 'Bowlby One';min-width:58px;text-align:center}
+/* menú de pausa */
+#menu{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 100% at 80% 20%,#0d2b46,#010305 70%);display:none;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(16px,4vw,56px);padding:max(28px,env(safe-area-inset-top)) clamp(16px,5vw,70px) 28px;overflow:auto}
+#menu.on{display:grid}
+#menu h3{font:400 clamp(44px,7vw,84px)/1 'Pirata One',serif;margin:0 0 18px;color:#fff}
+.mi{display:block;width:100%;text-align:left;background:none;border:0;color:#8fb3c9;font:400 clamp(28px,3.6vw,40px)/1.25 'Pirata One',serif;padding:4px 0;cursor:pointer}
+.mi.on,.mi:hover{color:#fff;text-shadow:0 0 14px rgba(47,140,255,.8)}
+.pane{display:none;background:rgba(0,0,0,.55);border:2px solid #000;box-shadow:inset 0 0 0 1px rgba(140,200,255,.2);padding:clamp(16px,3vw,28px);border-radius:6px;align-self:start}
+.pane.on{display:block}
+.pane h4{font:22px 'Bowlby One';margin:0 0 10px;color:var(--g)}
+.pane p{margin:0 0 12px;color:#cfe6ee;max-width:68ch}
+.pane textarea{width:100%;min-height:220px;font:16px/1.5 Lexend;padding:12px;border-radius:8px;border:2px solid #000;background:#06141a;color:#eafff4;resize:vertical;-webkit-user-select:text;user-select:text}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.row label{display:flex;gap:6px;align-items:center;font-size:15px;color:#cfe6ee}
+.pane .hb{font-size:16px;min-height:44px}
+.pane .hb.go{background:var(--gd)}
+.papers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.papers button{height:90px;border-radius:8px;border:3px solid #000;cursor:pointer;font:15px 'Bowlby One';color:#10201f;display:flex;align-items:flex-end;justify-content:center;padding:6px}
+.papers button.on{outline:3px solid var(--b);outline-offset:2px}
+pre.fmt{background:#06141a;border:2px solid #000;padding:12px;border-radius:8px;overflow-x:auto;font-size:14px;color:#bfe9d6;margin:0 0 12px}
+#status{min-height:1.5em;color:#9cc8ff}
+@media(max-width:700px){#menu{grid-template-columns:minmax(0,1fr)}#radar{width:92px;height:92px}#bar .lbl{display:none}#clock{font-size:24px}#money{font-size:22px}.barw{width:100px}#wpn{width:58px;height:58px}#wpn svg{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.slide,#mission,#help{transition:none}#radar .dot.cur{animation:none}}
+/* sala y pantalla de inicio */
+#code{font:56px/1 'Bowlby One';color:var(--g);margin:0 0 6px}
+#gente{margin:8px 0 0;padding-left:20px;color:#cfe6ee;columns:2}
+body:not(.alumno) .solo-alumno,body.alumno .solo-profe,body.alumno #add,body.alumno #addg,body.alumno #paper{display:none!important}
+#lobby{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px 24px;background:radial-gradient(120% 90% at 70% 10%,#0e3b3a,#010405 70%);overflow:auto}
+#lobby.on{display:grid}
+#lobby::after{content:"";position:fixed;left:0;right:0;bottom:0;height:35vh;background:linear-gradient(transparent,rgba(54,196,106,.12));pointer-events:none}
+.lb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(20px,5vw,70px);align-items:center;max-width:1100px;width:100%}
+.lb h1{font:400 clamp(64px,12vw,150px)/.9 'Pirata One',serif;margin:0;color:#fff;text-shadow:4px 4px 0 #000,-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,0 0 40px rgba(54,196,106,.45)}
+.mi.big{font-size:clamp(36px,5vw,52px);color:#fff}
+.lsub{margin:0 0 22px;color:#8fb3c9;font-size:14px}
+.join{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:10px;margin:0 0 22px;background:rgba(0,0,0,.5);border:2px solid #000;padding:14px;border-radius:6px}
+.join .lbl2{grid-column:1/-1;font:20px 'Bowlby One';color:var(--g)}
+.join input{font:600 18px Lexend;padding:10px 12px;border-radius:8px;border:2px solid #000;background:#06141a;color:#fff;min-height:44px;-webkit-user-select:text;user-select:text}
+#codigo{text-transform:uppercase;letter-spacing:.2em;font-family:'Bowlby One'}
+.join .hb{grid-column:1/-1;font-size:18px;min-height:48px}
+#lmsg{color:#9cc8ff;min-height:1.5em}
+@media(max-width:700px){.lb{grid-template-columns:minmax(0,1fr)}}
