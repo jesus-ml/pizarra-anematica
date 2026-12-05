@@ -239,7 +239,7 @@ function hud(){const n=deck.length,p=x=>String(x).padStart(2,'0');$('#pos').text
 setInterval(()=>{const d=new Date();$('#clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},1000);
 function show(i,quiet){const prev=cur;cur=Math.max(0,Math.min(deck.length-1,i));$$('.slide').forEach((s,j)=>s.classList.toggle('on',j===cur));
  Object.entries(plots).forEach(([id,p])=>id===slide().id?p.start():p.stop());hud();draw();
- if(!quiet&&prev!==cur){if(cur===deck.length-1&&deck.length>1&&!won){won=true;mission('¡Misión cumplida!','Todas las láminas completadas')}else if(slide().title&&slide().type!=='board')mission(slide().title)}
+ if(!quiet&&prev!==cur){if(cur===deck.length-1&&deck.length>1&&!won){won=true;mission('¡Misión cumplida!','Todas las láminas completadas')}else if(slide().title&&slide().type!=='board')mission(slide().title.replace(/\$/g,'').replace(/\\[a-zA-Z]+/g,''))}
  if(admin&&sala&&!quiet)pushState()}
 $$('[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='pen'&&tool==='pen'){togglePens();return}setTool(b.dataset.t);if(b.dataset.t==='pen'&&!penTip){penTip=1;help('Toca otra vez el lápiz para elegir pluma, bolígrafo, lápiz o plumón')}});
 let penTip=0;const pens=$('#pens');
@@ -404,6 +404,7 @@ $('#pdfIn').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.targe
    if(buf.byteLength<=24e6){pdfB64=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.readAsDataURL(new Blob([buf],{type:'application/pdf'}))});pdfNombre=f.name}else{pdfB64='';pdfNombre=''}
    const L=await cargarPdf();const doc=await L.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false}).promise;pags=doc.numPages;
    for(let i=1;i<=pags;i++){const c=await (await doc.getPage(i)).getTextContent();txt+=c.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n\n';st(`Leyendo página ${i} de ${pags}…`)}}
+  else if(/\.json$/i.test(f.name)){st('Importando '+f.name+'…');importText(await f.text());return}
   else txt=await f.text();
   txt=txt.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
   if(txt.length<40&&!pdfB64){st('Ese PDF parece escaneado (son fotos de páginas) y no trae texto que se pueda leer. Prueba con un PDF que permita seleccionar el texto.');return}

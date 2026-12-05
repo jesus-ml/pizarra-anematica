@@ -283,3 +283,9 @@ body{background:radial-gradient(ellipse 80% 60% at 75% 0%,#141b3a,transparent 70
 .figura.lado{left:auto;right:70px;top:165px;bottom:110px;width:660px}
 .pie{position:absolute;left:100px;right:100px;bottom:46px;font-size:28px;text-align:center;color:#33454a}
 .p-oscuro .pie{color:#bcd}
+/* que todo quepa en láminas armadas con IA */
+.slide li{font-size:33px;margin-bottom:16px}
+.fx{font-size:40px;margin:22px 0}
+.slide.conFig .col{max-width:730px}
+.slide.conFig .fx{font-size:32px}
+.slide[data-id] h2{font-size:50px;max-width:1380px}
