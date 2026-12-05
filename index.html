@@ -70,6 +70,7 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']],packages:{
         <span class="lbl2">Soy el profe</span>
         <button class="hb go" id="crear">Crear sala nueva</button>
         <p class="lsub">Créala desde el dispositivo con el que vas a presentar.</p>
+        <div id="misSalas" class="lsub"></div>
       </div>
       <div class="join">
         <span class="lbl2">Soy alumno: entrar con código</span>
@@ -94,6 +95,7 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']],packages:{
     <button class="mi" data-p="pf">Fondo de lámina</button>
     <button class="mi" data-p="pv">En vivo</button>
     <button class="mi" data-p="po">Opciones</button>
+    <button class="mi hold" id="salirMenu" hidden title="Mantén presionado">Salir de la sala</button>
     <button class="mi" id="resume">Reanudar</button>
   </nav>
   <section>
@@ -133,7 +135,8 @@ nota: texto pequeño al pie</pre></details>
       <div id="salaInfo" hidden>
         <p>Código de la sala</p>
         <div id="code" class="out">----</div>
-        <div class="row"><button class="hb go" id="copyLink">Copiar enlace</button><button class="hb hold" id="leave" title="Mantén presionado">Salir de la sala</button></div>
+        <div class="row"><button class="hb go" id="copyLink">Copiar enlace</button><button class="hb hold" id="leave" title="Mantén presionado">Salir de la sala</button><button class="hb hold solo-profe" id="borrarSala" title="Mantén presionado">Cerrar y borrar la sala</button></div>
+        <p class="solo-profe" style="color:#8fb3c9;font-size:14px;margin:0">«Salir» te regresa al inicio y la sala sigue ahí. «Cerrar y borrar» saca a todos y borra lo escrito en ella. Los dos se mantienen presionados.</p>
         <div class="solo-profe" id="llaveBox" hidden><p style="margin:10px 0 4px">Llave de profe (guárdala; sirve para recuperar el control desde otro dispositivo):</p><div id="llave" class="out"></div></div>
         <div class="row solo-profe"><label><input type="checkbox" id="lock"> Pausar la escritura de los alumnos</label></div>
         <div class="row solo-alumno"><label><input type="checkbox" id="follow" checked> Seguir la lámina del profe</label></div>

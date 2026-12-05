@@ -449,11 +449,18 @@ async function unirse(c,apodo){await conectar();c=String(c).toUpperCase().replac
   liveText(ids.length>1?`Sala ${sala}: ${ids.length} conectados.`:`Sala ${sala}: comparte el código o el enlace.`)};
  FB.onValue(R('jugadores'),s=>{jug=s.val()||{};gente()});FB.onValue(R('conectados'),s=>{cn=s.val()||{};gente()});
  history.replaceState(null,'','?sala='+sala);
+ $('#salirMenu').hidden=false;
+ FB.onValue(R('owner'),s=>{if(!s.exists()&&!saliendo){saliendo=true;ls('ultima',{});location.href=location.pathname+'?cerrada=1'}});
  $('#code').textContent=sala;$('#salaInfo').hidden=false;$('#noSala').hidden=true;
  lobby.classList.remove('on');mission('Sala '+sala,admin?'Tú presentas':'Bienvenido, '+apodo)}
 $('#lock').onchange=e=>{if(sala&&admin)FB.set(R('permisos/escribir'),!e.target.checked).catch(()=>help('No se pudo cambiar'))};
 $('#copyLink').onclick=async()=>{const u=location.origin+location.pathname+'?sala='+sala;try{await navigator.clipboard.writeText(u);help('Enlace copiado')}catch(e){help(u)}};
-hold($('#leave'),()=>{ls('ultima',{});saliendo=true;location.href=location.pathname},'Mantén presionado para salir de la sala');
+const salir=()=>{ls('ultima',{});saliendo=true;location.href=location.pathname};
+hold($('#leave'),salir,'Mantén presionado para salir de la sala');
+hold($('#salirMenu'),salir,'Mantén presionado para salir de la sala');
+const olvidar=c=>{ls('salas',(ls('salas')||[]).filter(x=>x!==c));const L=ls('llaves')||{};delete L[c];ls('llaves',L);const u=ls('ultima');if(u&&u.sala===c)ls('ultima',{})};
+async function borrarSala(c){await conectar();await FB.remove(FB.ref(fb.db,'pizarras/'+c));olvidar(c)}
+hold($('#borrarSala'),async()=>{try{saliendo=true;await borrarSala(sala);location.href=location.pathname+'?cerrada=1'}catch(e){saliendo=false;help('No se pudo borrar la sala: '+e.message)}},'Mantén presionado para cerrar y borrar la sala');
 let saliendo=false;
 // Aviso si se cierra o recarga por accidente estando en una sala.
 addEventListener('beforeunload',e=>{if(sala&&!saliendo){e.preventDefault();e.returnValue=''}});
@@ -468,6 +475,15 @@ try{$('#apodo').value=localStorage.getItem(KEY+'-apodo')||''}catch(e){}
 const qs=new URLSearchParams(location.search).get('sala');
 if(qs){$('#codigo').value=qs.toUpperCase().slice(0,4);setTimeout(()=>$('#apodo').focus(),50)}
 // Si te saliste por accidente: botón para volver, y si el enlace ya trae tu sala, entras solo.
+if(new URLSearchParams(location.search).has('cerrada')){lmsg('La sala se cerró.');history.replaceState(null,'',location.pathname)}
+function pintarMisSalas(){const box=$('#misSalas'),m=(ls('salas')||[]).slice(0,5);box.innerHTML='';if(!m.length)return;
+ const t=document.createElement('p');t.style.margin='10px 0 6px';t.textContent='Tus salas en este dispositivo:';box.appendChild(t);
+ m.forEach(c=>{const row=document.createElement('div');row.className='row';row.style.margin='0 0 6px';const nm=document.createElement('b');nm.textContent='Sala '+c;nm.style.cssText='min-width:96px;color:#fff';
+  const en=document.createElement('button');en.className='hb';en.textContent='Entrar';en.onclick=async()=>{lmsg('Entrando…');try{await unirse(c,'Profe')}catch(e){olvidar(c);pintarMisSalas();lmsg(e.message)}};
+  const bo=document.createElement('button');bo.className='hb hold';bo.textContent='Borrar';bo.title='Mantén presionado';
+  hold(bo,async()=>{lmsg('Borrando sala '+c+'…');try{await borrarSala(c);lmsg('Sala '+c+' borrada.')}catch(e){olvidar(c);lmsg('Esa sala ya no estaba o no es tuya; la quité de la lista.')}pintarMisSalas()},'Mantén presionado para borrar la sala');
+  row.append(nm,en,bo);box.appendChild(row)})}
+pintarMisSalas();
 const ult=ls('ultima');
 if(ult&&ult.sala){const v=$('#volver');v.textContent='Volver a la sala '+ult.sala;v.hidden=false;
  v.onclick=async()=>{lmsg('Volviendo…');try{await unirse(ult.sala,ult.apodo||'Alguien')}catch(e){lmsg(e.message)}};
