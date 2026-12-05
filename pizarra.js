@@ -355,7 +355,10 @@ function parseFmt(txt){const out=[];let c=null;const nw=o=>{c=o;out.push(o)};
 function apply(slides){if(!slides.length){$('#status').textContent='No encontré contenido para armar láminas.';return}
  const app=document.querySelector('input[name=how]:checked').value==='app';deck=app?deck.concat(slides):slides;won=false;commit();render();show(app?deck.length-slides.length:0,true);
  $('#status').textContent=`Listo: ${slides.length} láminas.`;menu.classList.remove('on');mission('Misión nueva',slides.length+' láminas')}
-$('#buildFmt').onclick=()=>apply(clean(parseFmt($('#theory').value)));
+$('#buildFmt').onclick=()=>{const t=$('#theory').value;
+ // Este botón no usa IA: solo entiende el formato (#, ##, -, graf:, pizarra:). Con texto de un PDF da láminas sin sentido.
+ if(!/^\s*#{1,2}\s/m.test(t)){$('#status').textContent=pdfB64?'«Armar con formato» no usa IA y no entiende un PDF. Usa «Copiar prompt para Claude» y adjunta el PDF en Claude (o «Armar con IA» si configuraste el Worker).':'«Armar con formato» solo entiende el formato de abajo (líneas con # y ##). Para texto libre usa «Copiar prompt para Claude».';return}
+ apply(clean(parseFmt(t)))};
 /* ---------- importar, prompt para Claude e IA propia ---------- */
 const status=t=>{$('#status').textContent=t};
 const nsl=()=>Math.max(3,Math.min(30,+$('#nsl').value||10));
