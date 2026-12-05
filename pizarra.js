@@ -356,7 +356,7 @@ Tipos de lámina:
 {"type":"board","title":"Ejercicio: ...","paper":"renglones|cuadricula"}
 Reglas: la primera lámina es title. Máximo 5 viñetas por lámina y 18 palabras por viñeta. Matemáticas en línea dentro de viñetas entre $...$ en LaTeX. Las funciones de "fns" usan sintaxis de calculadora con variable x: x^2, 3*x-1, sin(x), cos(x), sqrt(x), exp(x), ln(x), abs(x), máximo 3; puedes usar la letra a como parámetro (ej. a*sin(x)) y el profe la mueve con un deslizador. Incluye al menos una lámina graph si el tema tiene funciones, y termina con un ejercicio en board. No inventes datos que no estén en la teoría salvo ejemplos sencillos.
 TEORÍA:
-"""${txt.slice(0,12000)}"""`;
+"""${txt.slice(0,40000)}"""`;
 function importText(t){const m=String(t).match(/\{[\s\S]*\}|\[[\s\S]*\]/);if(!m){status('No encontré JSON. ¿Pegaste la respuesta completa?');return}
  try{const v=JSON.parse(m[0]);apply(clean(Array.isArray(v)?v:v.slides))}catch(e){status('El JSON no es válido: '+e.message)}}
 $('#copyPrompt').onclick=async()=>{const txt=$('#theory').value.trim();if(!txt){status('Pega primero tu teoría.');return}const p=PROMPT(txt,nsl());
@@ -369,6 +369,23 @@ $('#buildAI').onclick=async()=>{const txt=$('#theory').value.trim();if(!txt){sta
  try{const r=await fetch(IA_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:PROMPT(txt,nsl())})});
   if(!r.ok)throw Error('el servidor respondió '+r.status);const j=await r.json();importText(j.text||'')}
  catch(e){status('No se pudo armar: '+e.message)}finally{b.disabled=false}};
+
+
+/* ---------- subir PDF o texto como teoría ---------- */
+// pdf.js 3.11.174 desde cdnjs: primero el worker como script (sin hilo aparte), luego la librería.
+let pdfLib=null;
+function cargarPdf(){if(pdfLib)return pdfLib;const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('no se pudo cargar el lector de PDF'));document.head.appendChild(s)});
+ const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';pdfLib=add(B+'pdf.worker.min.js').then(()=>add(B+'pdf.min.js')).then(()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';return L});pdfLib.catch(()=>{pdfLib=null});return pdfLib}
+$('#pdfIn').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const st=t=>{$('#status').textContent=t};st('Leyendo '+f.name+'…');
+ try{let txt='',pags=0;
+  if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){const L=await cargarPdf();const doc=await L.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;pags=doc.numPages;
+   for(let i=1;i<=pags;i++){const c=await (await doc.getPage(i)).getTextContent();txt+=c.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n\n';st(`Leyendo página ${i} de ${pags}…`)}}
+  else txt=await f.text();
+  txt=txt.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  if(txt.length<40){st('Ese PDF parece escaneado (son fotos de páginas) y no trae texto que se pueda leer. Prueba con un PDF que permita seleccionar el texto.');return}
+  const t=$('#theory');t.value=(t.value.trim()?t.value.trim()+'\n\n':'')+txt;
+  st(`Listo: ${f.name}${pags?` (${pags} páginas)`:''}, ${txt.length<1000?txt.length+' caracteres':Math.round(txt.length/1000)+' mil caracteres'}.${txt.length>40000?' Es largo: se usarán los primeros 40 mil; si quieres, borra lo que no sea del tema.':''} Ahora dale a armar.`)}
+ catch(err){st('No pude leer el archivo: '+(err&&err.message||err))}};
 
 /* ---------- guardar y sincronizar ---------- */
 let writing=false,dirty=false,ct,lastDeck='';

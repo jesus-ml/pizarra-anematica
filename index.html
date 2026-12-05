@@ -99,7 +99,7 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']],packages:{
   <section>
     <div class="pane on" id="pb">
       <h4>Pega tu teoría</h4>
-      <p>Tres caminos: arma con el formato de abajo, copia un prompt para Claude y pega aquí el JSON que te dé, o usa tu propia IA si configuraste el Worker.</p>
+      <p>Pega tu teoría o sube un PDF. Tres caminos: arma con el formato de abajo, copia un prompt para Claude y pega aquí el JSON que te dé, o usa tu propia IA si configuraste el Worker.</p>
       <textarea id="theory" placeholder="Ej. La regla de la cadena: si y = f(g(x)) entonces dy/dx = f'(g(x)) g'(x)..."></textarea>
       <div class="row">
         <label>Láminas <input id="nsl" type="number" min="3" max="20" value="8" style="width:70px;font:16px Lexend;padding:8px;border-radius:8px;border:2px solid #000;background:#06141a;color:#fff"></label>
@@ -107,6 +107,7 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']],packages:{
         <label><input type="radio" name="how" value="app"> Agregar al final</label>
       </div>
       <div class="row">
+        <label class="hb" for="pdfIn" style="display:inline-flex;align-items:center;cursor:pointer">Subir PDF</label><input type="file" id="pdfIn" accept="application/pdf,.pdf,.txt,.md" hidden>
         <button class="hb go" id="buildAI">Armar con IA</button>
         <button class="hb" id="copyPrompt">Copiar prompt para Claude</button>
         <button class="hb" id="importJSON">Importar JSON</button>
