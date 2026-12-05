@@ -34,11 +34,13 @@ Autor: Jesus Morelos Lozada.
 
 ## Armar con IA sin servidor
 
-Menú → Armar presentación → pega tu teoría → **Copiar prompt para Claude** → pégalo en Claude → copia el JSON de la respuesta → pégalo en el cuadro → **Importar JSON**.
+Menú → Armar presentación → **Subir PDF** (o pega tu teoría) → **Copiar prompt para Claude** → en Claude **adjunta el mismo PDF** y pega el prompt → copia el JSON de la respuesta → pégalo en el cuadro → **Importar JSON**.
+
+Claude lee el PDF completo (fórmulas y figuras incluidas), escribe las fórmulas en LaTeX y dibuja las figuras que hagan falta como SVG (láminas `figure`, o una figura al lado del texto). Las figuras se limpian antes de mostrarse: sin scripts, eventos ni enlaces externos.
 
 ## Armar con IA con tu propio Worker (opcional)
 
-1. Crea una cuenta en Cloudflare → Workers → crea un Worker y pega `worker.js`.
+1. Crea una cuenta en Cloudflare → Workers → crea un Worker y pega `worker.js`. Con el Worker, el botón **Armar con IA** manda el PDF completo a Claude y arma la presentación en un solo paso.
 2. En *Settings → Variables*, agrega el secreto `ANTHROPIC_API_KEY` con tu llave de la API de Anthropic.
 3. Copia la dirección del Worker en `IA_URL` dentro de `config.js`.
 4. Pon un límite de gasto en la consola de Anthropic: el Worker solo acepta peticiones de tu página, pero el origen se puede falsificar desde fuera de un navegador.

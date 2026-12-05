@@ -89,6 +89,9 @@ function slideHTML(s){
  const h=s.title?`<h2>${esc(s.title)}</h2>`:'';
  if(s.type==='graph')return `<section class="slide ${p}${s.big?' gbig':''}" data-id="${s.id}">${h}<div class="gside ui"><p>${esc(s.note)}</p><div class="fin"><input placeholder="f(x) = a*sin(x)" aria-label="Nueva función"><button>+</button></div><div class="chips"></div><p class="gtip">Usa la letra a para un parámetro con deslizador.</p></div><div class="gbox ui"><canvas></canvas><div class="gpar" hidden><span>a = <b>1.00</b></span><input type="range" min="-5" max="5" step="0.05" value="1" aria-label="Parámetro a"><button class="hb" data-a="anima">▶ a</button></div><div class="gctl">${GBTN.map(([a,t,ti])=>`<button class="hb" data-a="${a}" title="${ti}">${t}</button>`).join('')}</div></div></section>`;
  if(s.type==='board')return `<section class="slide ${p}">${s.title?`<h2 style="opacity:.35">${esc(s.title)}</h2>`:''}</section>`;
+
+ if(s.type==='figure')return `<section class="slide ${p}">${h}<div class="figura">${s.svg||''}</div>${s.caption?`<p class="pie">${esc(s.caption)}</p>`:''}</section>`;
+ if(s.svg)return `<section class="slide ${p} conFig">${h}<div class="col"><ul>${(s.bullets||[]).map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${s.formula?`<div class="fx">$$${esc(s.formula)}$$</div>`:''}</div><div class="figura lado">${s.svg}</div>${note}</section>`;
  return `<section class="slide ${p}">${h}<ul>${(s.bullets||[]).map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${s.formula?`<div class="fx">$$${esc(s.formula)}$$</div>`:''}${note}</section>`}
 const plots={};
 function render(){Object.values(plots).forEach(p=>p.stop());for(const k in plots)delete plots[k];
@@ -324,10 +327,19 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
 
 /* ---------- armar presentación ---------- */
 const str=(v,n)=>String(v??'').slice(0,n);
-function clean(arr){return(Array.isArray(arr)?arr:[]).slice(0,30).map(s=>{s=s||{};const t=['title','text','graph','board'].includes(s.type)?s.type:'text';
+// Figuras SVG hechas por la IA: se limpian antes de mostrarlas (sin scripts, eventos ni enlaces externos).
+function limpiaSVG(src){src=String(src||'').trim();if(!src||src.length>60000||!/^<svg[\s>]/i.test(src))return'';
+ try{const d=new DOMParser().parseFromString(src,'image/svg+xml'),sv=d.documentElement;if(sv.nodeName.toLowerCase()!=='svg'||d.querySelector('parsererror'))return'';
+  sv.querySelectorAll('script,foreignObject,iframe,object,embed,audio,video,animate[attributeName=href],set').forEach(n=>n.remove());
+  for(const el of [sv,...sv.querySelectorAll('*')])for(const a of [...el.attributes]){const n=a.name.toLowerCase(),v=a.value.trim().toLowerCase();
+   if(n.startsWith('on')||((n==='href'||n==='xlink:href')&&!v.startsWith('#')&&!v.startsWith('data:image/'))||v.includes('javascript:'))el.removeAttribute(a.name)}
+  if(!sv.getAttribute('viewBox')){const w=parseFloat(sv.getAttribute('width'))||600,h=parseFloat(sv.getAttribute('height'))||450;sv.setAttribute('viewBox',`0 0 ${w} ${h}`)}
+  sv.removeAttribute('width');sv.removeAttribute('height');sv.setAttribute('preserveAspectRatio','xMidYMid meet');return new XMLSerializer().serializeToString(sv)}catch(e){return''}}
+function clean(arr){return(Array.isArray(arr)?arr:[]).slice(0,40).map(s=>{s=s||{};const t=['title','text','graph','board','figure'].includes(s.type)?s.type:'text';
  const o={id:uid(),type:t,title:str(s.title,140),paper:['blanco','renglones','cuadricula','oscuro'].includes(s.paper)?s.paper:(t==='title'?'oscuro':t==='graph'||t==='board'?'cuadricula':'blanco')};
  if(t==='title'){o.kicker=str(s.kicker,60);o.subtitle=str(s.subtitle,160)}
- if(t==='text'){o.bullets=(Array.isArray(s.bullets)?s.bullets:[]).slice(0,6).map(b=>str(b,220));o.formula=str(s.formula,300).replace(/^\$+|\$+$/g,'');o.note=str(s.note,200)}
+ if(t==='text'){o.bullets=(Array.isArray(s.bullets)?s.bullets:[]).slice(0,7).map(b=>str(b,300));o.formula=str(s.formula,700).replace(/^\$+|\$+$/g,'');o.note=str(s.note,220);o.svg=limpiaSVG(s.svg)}
+ if(t==='figure'){o.svg=limpiaSVG(s.svg);o.caption=str(s.caption,260);if(!o.svg){o.type='text';o.bullets=[o.caption||'(figura no disponible)']}}
  if(t==='graph'){o.fns=(Array.isArray(s.fns)?s.fns:[]).slice(0,4).map(f=>str(f,80)).filter(f=>{try{compile(f);return true}catch(e){return false}});if(!o.fns.length)o.fns=['x^2'];o.mode=GMODES.includes(s.mode)?s.mode:'recorrido';if(Array.isArray(s.modes))o.modes=s.modes.filter(m=>GMODES.includes(m));o.big=!!s.big;o.note=str(s.note,200)}
  return o})}
 function parseFmt(txt){const out=[];let c=null;const nw=o=>{c=o;out.push(o)};
@@ -346,27 +358,34 @@ function apply(slides){if(!slides.length){$('#status').textContent='No encontré
 $('#buildFmt').onclick=()=>apply(clean(parseFmt($('#theory').value)));
 /* ---------- importar, prompt para Claude e IA propia ---------- */
 const status=t=>{$('#status').textContent=t};
-const nsl=()=>Math.max(3,Math.min(20,+$('#nsl').value||8));
-const PROMPT=(txt,n)=>`Eres diseñador de clases de matemáticas para preparatoria y universidad. Con la TEORÍA de abajo arma una presentación de unas ${n} láminas en español claro y directo.
-Devuelve SOLO JSON con esta forma: {"slides":[...]}.
+const nsl=()=>Math.max(3,Math.min(30,+$('#nsl').value||10));
+let pdfB64='',pdfNombre='';
+const PROMPT=(txt,n,conPdf)=>`Eres un profesor experto de matemáticas que diseña clases para preparatoria y universidad. ${conPdf?'La TEORÍA viene en el PDF adjunto: léelo completo, incluidas fórmulas, tablas y figuras (abajo va también el texto extraído, que puede traer las fórmulas rotas; ante cualquier duda manda el PDF).':'Usa la TEORÍA de abajo.'} Arma una presentación de unas ${n} láminas en español claro y directo, fiel al contenido y en el mismo orden.
+Devuelve SOLO JSON válido (sin texto antes ni después) con esta forma: {"slides":[...]}. Recuerda escapar cada barra invertida de LaTeX en JSON (\\frac se escribe "\\\\frac").
 Tipos de lámina:
 {"type":"title","kicker":"materia o tema corto","title":"título corto","subtitle":"una línea"}
-{"type":"text","title":"...","bullets":["..."],"formula":"LaTeX sin signos $ (opcional)","note":"pie opcional","paper":"blanco"}
+{"type":"text","title":"...","bullets":["..."],"formula":"LaTeX sin signos $ (opcional; puede usar \\begin{aligned})","note":"pie opcional","svg":"figura SVG opcional, se muestra a la derecha","paper":"blanco"}
+{"type":"figure","title":"...","svg":"<svg viewBox='0 0 1200 620' ...>...</svg>","caption":"qué muestra la figura, puede llevar $...$"}
 {"type":"graph","title":"...","fns":["x^2"],"modes":["uno o dos de: recorrido, tangente, secante, derivada, notables, area, riemann"],"note":"qué observar, una línea"}
 {"type":"board","title":"Ejercicio: ...","paper":"renglones|cuadricula"}
-Reglas: la primera lámina es title. Máximo 5 viñetas por lámina y 18 palabras por viñeta. Matemáticas en línea dentro de viñetas entre $...$ en LaTeX. Las funciones de "fns" usan sintaxis de calculadora con variable x: x^2, 3*x-1, sin(x), cos(x), sqrt(x), exp(x), ln(x), abs(x), máximo 3; puedes usar la letra a como parámetro (ej. a*sin(x)) y el profe la mueve con un deslizador. Incluye al menos una lámina graph si el tema tiene funciones, y termina con un ejercicio en board. No inventes datos que no estén en la teoría salvo ejemplos sencillos.
-TEORÍA:
-"""${txt.slice(0,40000)}"""`;
+Reglas:
+- La primera lámina es title. Definiciones, teoremas y fórmulas importantes van completos y exactos en LaTeX. Máximo 5 viñetas por lámina y 20 palabras por viñeta; matemáticas en línea entre $...$.
+- Incluye ejemplos resueltos paso a paso cuando el PDF los tenga (usa formula con \\begin{aligned} para los pasos).
+- Cuando una idea se entienda mejor con un dibujo (conjuntos, regiones del plano, diagramas, triángulos, rectas numéricas, flechas de funciones, tablas), dibújala tú como SVG, como harías con TikZ: un solo <svg> con viewBox, sin <script>, sin imágenes externas ni eventos; trazos de 3 a 4 px, letras de 22 a 30 px en font-family sans-serif, fondo transparente, colores #14202b (tinta), #0e8a6a (verde), #2f8cff (azul) y #ff4fa3 (acento), rellenos suaves con fill-opacity 0.2. En SVG las fórmulas se escriben como texto simple (x², ≤, √, π, ∈); el LaTeX va en bullets, formula y caption.
+- Para funciones de una variable usa mejor una lámina graph (animada): "fns" con sintaxis de calculadora y variable x: x^2, 3*x-1, sin(x), cos(x), sqrt(x), exp(x), ln(x), abs(x); máximo 3; puedes usar la letra a como parámetro con deslizador.
+- Termina con uno o dos ejercicios en láminas board. No inventes contenido que no esté en la teoría salvo ejemplos sencillos.
+TEORÍA (texto extraído):
+"""${txt.slice(0,conPdf?20000:40000)}"""`;
 function importText(t){const m=String(t).match(/\{[\s\S]*\}|\[[\s\S]*\]/);if(!m){status('No encontré JSON. ¿Pegaste la respuesta completa?');return}
  try{const v=JSON.parse(m[0]);apply(clean(Array.isArray(v)?v:v.slides))}catch(e){status('El JSON no es válido: '+e.message)}}
-$('#copyPrompt').onclick=async()=>{const txt=$('#theory').value.trim();if(!txt){status('Pega primero tu teoría.');return}const p=PROMPT(txt,nsl());
- try{await navigator.clipboard.writeText(p);status('Prompt copiado. Pégalo en Claude, copia el JSON que te dé, pégalo aquí y presiona «Importar JSON».')}
+$('#copyPrompt').onclick=async()=>{const txt=$('#theory').value.trim();if(!txt&&!pdfB64){status('Pega primero tu teoría o sube un PDF.');return}const p=PROMPT(txt,nsl(),!!pdfB64);
+ try{await navigator.clipboard.writeText(p);status(pdfB64?`Prompt copiado. En Claude adjunta tu PDF (${pdfNombre}) y pega el prompt; copia el JSON que te dé, pégalo aquí y presiona «Importar JSON».`:'Prompt copiado. Pégalo en Claude, copia el JSON que te dé, pégalo aquí y presiona «Importar JSON».')}
  catch(e){$('#theory').value=p;$('#theory').select();status('Copia el texto seleccionado y pégalo en Claude.')}};
 $('#importJSON').onclick=()=>importText($('#theory').value);
 if(!IA_URL)$('#buildAI').style.display='none';
-$('#buildAI').onclick=async()=>{const txt=$('#theory').value.trim();if(!txt){status('Pega primero tu teoría.');return}
- const b=$('#buildAI');b.disabled=true;status('Armando la misión…');
- try{const r=await fetch(IA_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:PROMPT(txt,nsl())})});
+$('#buildAI').onclick=async()=>{const txt=$('#theory').value.trim();if(!txt&&!pdfB64){status('Pega primero tu teoría o sube un PDF.');return}
+ const b=$('#buildAI');b.disabled=true;status(pdfB64?'Claude está leyendo el PDF y armando las láminas… (puede tardar uno o dos minutos)':'Armando la misión…');
+ try{const r=await fetch(IA_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:PROMPT(txt,nsl(),!!pdfB64),pdf:pdfB64||undefined})});
   if(!r.ok)throw Error('el servidor respondió '+r.status);const j=await r.json();importText(j.text||'')}
  catch(e){status('No se pudo armar: '+e.message)}finally{b.disabled=false}};
 
@@ -378,11 +397,14 @@ function cargarPdf(){if(pdfLib)return pdfLib;const add=src=>new Promise((ok,no)=
  const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';pdfLib=add(B+'pdf.worker.min.js').then(()=>add(B+'pdf.min.js')).then(()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';return L});pdfLib.catch(()=>{pdfLib=null});return pdfLib}
 $('#pdfIn').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const st=t=>{$('#status').textContent=t};st('Leyendo '+f.name+'…');
  try{let txt='',pags=0;
-  if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){const L=await cargarPdf();const doc=await L.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;pags=doc.numPages;
+  if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){const buf=await f.arrayBuffer();
+   if(buf.byteLength<=24e6){pdfB64=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.readAsDataURL(new Blob([buf],{type:'application/pdf'}))});pdfNombre=f.name}else{pdfB64='';pdfNombre=''}
+   const L=await cargarPdf();const doc=await L.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false}).promise;pags=doc.numPages;
    for(let i=1;i<=pags;i++){const c=await (await doc.getPage(i)).getTextContent();txt+=c.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n\n';st(`Leyendo página ${i} de ${pags}…`)}}
   else txt=await f.text();
   txt=txt.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-  if(txt.length<40){st('Ese PDF parece escaneado (son fotos de páginas) y no trae texto que se pueda leer. Prueba con un PDF que permita seleccionar el texto.');return}
+  if(txt.length<40&&!pdfB64){st('Ese PDF parece escaneado (son fotos de páginas) y no trae texto que se pueda leer. Prueba con un PDF que permita seleccionar el texto.');return}
+  if(txt.length<40&&pdfB64){st(`PDF cargado (${pags} páginas). No trae texto seleccionable, pero se manda completo a Claude, que lo lee como imagen. Usa «Armar con IA» o «Copiar prompt para Claude».`);return}
   const t=$('#theory');t.value=(t.value.trim()?t.value.trim()+'\n\n':'')+txt;
   st(`Listo: ${f.name}${pags?` (${pags} páginas)`:''}, ${txt.length<1000?txt.length+' caracteres':Math.round(txt.length/1000)+' mil caracteres'}.${txt.length>40000?' Es largo: se usarán los primeros 40 mil; si quieres, borra lo que no sea del tema.':''} Ahora dale a armar.`)}
  catch(err){st('No pude leer el archivo: '+(err&&err.message||err))}};
