@@ -150,6 +150,7 @@ nota: texto pequeño al pie</pre></details>
       <p>Barra de herramientas: arrástrala desde los puntitos a donde quieras; al soltarla se pega al borde más cercano. Ponla del lado contrario a tu mano.</p>
       <div class="row seg" id="barpos"><button class="hb" data-bp="bottom">Abajo</button><button class="hb" data-bp="top">Arriba</button><button class="hb" data-bp="left">Izquierda</button><button class="hb" data-bp="right">Derecha</button></div>
       <div class="row"><label style="font-size:17px"><input type="checkbox" id="zurdo"> <b>Soy zurdo</b>: barra y mapa a la derecha, lejos de la palma</label></div>
+      <div class="row"><label><input type="checkbox" id="nomapa"> Ocultar el mapa de láminas</label></div>
       <div class="row"><label><input type="checkbox" id="nohud"> Ocultar HUD (reloj, radar, estrellas)</label></div>
       <div class="row"><button class="hb" id="fs">Pantalla completa</button><button class="hb go" id="pdf2">Descargar notas (PDF)</button><button class="hb hold" id="reset" title="Mantén presionado">Reiniciar demo</button></div>
       <p style="color:#8fb3c9;font-size:14px">Los botones que borran cosas se mantienen presionados un momento para que no se activen por accidente. Mientras escribes con el stylus, los toques de la palma sobre los botones se ignoran.</p>
@@ -158,6 +159,7 @@ nota: texto pequeño al pie</pre></details>
   </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<div id="mano" role="dialog" aria-label="Mano con la que escribes"><div class="caja"><h4>¿Con qué mano escribes?</h4><p>Así acomodo la barra lejos de tu palma. Lo puedes cambiar en Menú → Opciones.</p><div class="row"><button class="hb go" data-mano="izq">Izquierda</button><button class="hb" data-mano="der">Derecha</button></div></div></div>
 <div id="pens" role="menu" aria-label="Tipo de pluma"></div>
 <div id="print" aria-hidden="true"></div>
 <script type="module" src="pizarra.js"></script>
