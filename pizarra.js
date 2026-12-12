@@ -266,7 +266,15 @@ function hold(el,fn,msg){let t=null;const stop=()=>{clearTimeout(t);t=null;el.cl
 hold($('#clear'),()=>{delStrokes(ofSlide(slide().id).map(s=>s.id));help('Lámina limpia')},'Mantén presionado para limpiar la lámina');
 // La palma no activa botones: mientras el stylus escribe (y un momento después) se ignoran los toques con el dedo.
 let blockClick=false;
-document.addEventListener('pointerdown',e=>{blockClick=e.pointerType==='touch'&&(penDown||performance.now()<guardUntil)&&!!e.target.closest('#bar,#radar,.ui,#hud');if(blockClick){e.preventDefault();e.stopPropagation()}},true);
+// Una palma deja un contacto grande; un dedo, uno chico. Y si el stylus está cerca de la pantalla (hover), la mano va a apoyarse.
+const esPalma=e=>e.pointerType==='touch'&&((e.width||0)>34||(e.height||0)>34);
+document.addEventListener('pointermove',e=>{if(e.pointerType==='pen')guardUntil=Math.max(guardUntil,performance.now()+(e.buttons?900:1500))},true);
+document.addEventListener('pointerdown',e=>{
+ const enUI=!!e.target.closest('#bar,#radar,.ui,#hud,#pens');
+ blockClick=e.pointerType==='touch'&&(esPalma(e)||((penDown||performance.now()<guardUntil)&&enUI));
+ // palma sobre la lámina: no dibuja ni pasa lámina
+ if(e.pointerType==='touch'&&(esPalma(e)||(palm&&(penDown||performance.now()<guardUntil)))&&!enUI&&!e.target.closest('#menu,#lobby'))blockClick=true;
+ if(blockClick){e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener('click',e=>{if(blockClick){blockClick=false;e.preventDefault();e.stopPropagation()}},true);
 function setPaper(p){slide().paper=p;const el=$$('.slide')[cur];el.className=el.className.replace(/p-\w+/,'p-'+p);paperBtns();commit()}
 $('#paper').onclick=()=>{const order=PAPERS.map(p=>p[0]),nx=order[(order.indexOf(slide().paper||'blanco')+1)%order.length];setPaper(nx);help('Fondo: '+PAPERS.find(p=>p[0]===nx)[1])};
@@ -285,7 +293,7 @@ function fullscreen(){const d=document,el=d.documentElement,on=d.fullscreenEleme
 function noFs(){document.body.classList.add('mini');savePrefs();placeBar();help('Este navegador no deja pantalla completa. En iPhone: Compartir → Agregar a inicio y ábrela desde el ícono.')}
 $('#fs').onclick=fullscreen;$('#fsb').onclick=fullscreen;
 $('#mini').onclick=()=>{document.body.classList.toggle('mini');savePrefs();placeBar()};
-function savePrefs(){try{localStorage.setItem(KEY+'-prefs',JSON.stringify({edge:bar.edge,pos:bar.pos,mini:document.body.classList.contains('mini'),nohud:document.body.classList.contains('nohud')}))}catch(e){}}
+function savePrefs(){try{localStorage.setItem(KEY+'-prefs',JSON.stringify({edge:bar.edge,pos:bar.pos,mini:document.body.classList.contains('mini'),nohud:document.body.classList.contains('nohud'),zurdo:document.body.classList.contains('zurdo')}))}catch(e){}}
 // Barra flotante: se arrastra desde el agarre y al soltarla se pega al borde más cercano (horizontal arriba/abajo, vertical a los lados).
 const barEl=$('#bar'),bar={edge:'bottom',pos:.5};
 function placeBar(){const vw=innerWidth,vh=innerHeight,m=8,e=bar.edge,v=e==='left'||e==='right';
@@ -305,7 +313,16 @@ $$('[data-bp]').forEach(b=>b.onclick=()=>setEdge(b.dataset.bp,.5));
  gp.addEventListener('pointerup',drop);gp.addEventListener('pointercancel',drop)}
 addEventListener('resize',placeBar);
 $('#nohud').onchange=e=>{document.body.classList.toggle('nohud',e.target.checked);savePrefs()};
-try{const pr=JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}');if(pr.mini)document.body.classList.add('mini');if(pr.nohud){document.body.classList.add('nohud');$('#nohud').checked=true}
+// Modo zurdo: la mano izquierda apoya la palma a la izquierda y abajo, así que los controles se van a la derecha.
+$('#zurdo').onchange=e=>{const z=e.target.checked;document.body.classList.toggle('zurdo',z);palm=true;syncPalm();setEdge(z?'right':'left',.5);help(z?'Modo zurdo: barra y mapa a la derecha, la palma no toca nada':'Modo diestro: barra a la izquierda')};
+
+/* ---------- que la pizarra no se cierre por accidente ---------- */
+// El gesto de deslizar desde el borde (o el botón atrás) se queda dentro de la pizarra.
+try{history.pushState({pz:1},'',location.href)}catch(e){}
+addEventListener('popstate',()=>{if(saliendo)return;try{history.pushState({pz:1},'',location.href)}catch(e){}help('Para salir usa Menú → Salir de la sala')});
+// Evita el menú de mantener presionado y la selección de texto con la palma.
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+try{const pr=JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}');if(pr.mini)document.body.classList.add('mini');if(pr.zurdo){document.body.classList.add('zurdo');$('#zurdo').checked=true}if(pr.nohud){document.body.classList.add('nohud');$('#nohud').checked=true}
  const old={abajo:'bottom',izquierda:'left',derecha:'right'};bar.edge=['top','bottom','left','right'].includes(pr.edge)?pr.edge:(old[pr.bp]||'bottom');bar.pos=typeof pr.pos==='number'?pr.pos:.5}catch(e){}
 /* ---------- descargar notas en PDF (vía imprimir → Guardar como PDF) ---------- */
 function exportar(){const P=$('#print');P.innerHTML='';const els=$$('#slides .slide');

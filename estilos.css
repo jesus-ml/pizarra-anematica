@@ -289,3 +289,12 @@ body{background:radial-gradient(ellipse 80% 60% at 75% 0%,#141b3a,transparent 70
 .slide.conFig .col{max-width:730px}
 .slide.conFig .fx{font-size:32px}
 .slide[data-id] h2{font-size:50px;max-width:1380px}
+
+/* modo zurdo y a prueba de palma */
+html,body{overscroll-behavior:none;-webkit-touch-callout:none;touch-action:none}
+#menu,#lobby,#pens,.pane textarea{touch-action:pan-y}
+input,textarea{touch-action:manipulation;-webkit-user-select:text;user-select:text}
+body.zurdo #radar{left:auto;right:max(14px,env(safe-area-inset-right))}
+body.zurdo #tareas{left:auto;right:max(14px,env(safe-area-inset-right));top:max(96px,calc(env(safe-area-inset-top) + 92px))}
+#bar.v #mini{grid-column:1/-1}
+#bar.v #pos{display:none}
