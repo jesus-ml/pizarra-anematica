@@ -21,7 +21,7 @@ Autor: Jesus Morelos Lozada.
 
 - `index.html`, `estilos.css`, `pizarra.js`: la aplicación.
 - `config.js`: configuración de Firebase (mismo proyecto que *La apuesta de confianza*) y la dirección del Worker.
-- `database.rules.json`: reglas de la Realtime Database. **Incluye las de `partidas`** del juego, para no romperlo, y las de `llaves`/`llavesUsadas` (nadie las puede leer).
+- `database.rules.json`: reglas de la Realtime Database. **Incluye las de `partidas`** del juego y las de `practica` (quantix), para no romperlos, y las de `llaves`/`llavesUsadas` (nadie las puede leer).
 - `manifest.json` e íconos: para instalarla en la pantalla de inicio en pantalla completa.
 - `worker.js`: Worker de Cloudflare opcional para «Armar con IA».
 

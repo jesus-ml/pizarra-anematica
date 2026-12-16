@@ -34,6 +34,37 @@
         }
       }
     },
+    "practica": {
+      "materias": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'morelosljesus@gmail.com' || auth.token.email == 'jmorelosl@ciencias.unam.mx')"
+      },
+      "temas": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'morelosljesus@gmail.com' || auth.token.email == 'jmorelosl@ciencias.unam.mx')"
+      },
+      "alumnos": {
+        ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'morelosljesus@gmail.com' || auth.token.email == 'jmorelosl@ciencias.unam.mx')",
+        "$uid": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.uid === $uid",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['nombre']) && newData.child('nombre').isString() && newData.child('nombre').val().length <= 80 && (!newData.hasChild('email') || newData.child('email').val() === auth.token.email)"
+        }
+      },
+      "intentos": {
+        ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'morelosljesus@gmail.com' || auth.token.email == 'jmorelosl@ciencias.unam.mx')",
+        "$uid": {
+          "$mid": {
+            "$tid": {
+              "$iid": {
+                ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.uid === $uid && !data.exists() && root.child('practica/temas/' + $mid + '/' + $tid).exists()",
+                ".validate": "newData.hasChildren(['t','aciertos','total','cal']) && newData.child('t').val() === now && newData.child('total').isNumber() && newData.child('total').val() >= 1 && newData.child('total').val() <= 30 && newData.child('aciertos').isNumber() && newData.child('aciertos').val() >= 0 && newData.child('aciertos').val() <= newData.child('total').val() && newData.child('cal').isNumber() && newData.child('cal').val() >= 0 && newData.child('cal').val() <= 10"
+              }
+            }
+          }
+        }
+      }
+    },
     "pizarras": {
       "$c": {
         ".read": "auth != null",
