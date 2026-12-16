@@ -237,7 +237,10 @@ function radarDots(){const r=$('#radar');r.querySelectorAll('.dot,.pasillo').for
   if(i){const p=document.createElement('span');p.className='pasillo';const pr=Math.floor((i-1)/cols),pc0=(i-1)%cols,pcol=pr%2?cols-1-pc0:pc0,px=(pcol+.5)/cols*100,py=22+(pr+.5)/rows*72;
    p.style.cssText=`left:${Math.min(px,x)}%;top:${Math.min(py,y)}%;width:${Math.abs(px-x)}%;height:${Math.abs(py-y)}%`;r.appendChild(p)}
   const d=document.createElement('span');d.className='dot';d.style.left=x+'%';d.style.top=y+'%';d.dataset.i=i;d.title=s.title||('Lámina '+(i+1));r.appendChild(d)})}
-$('#radar').onclick=e=>{const i=e.target.dataset.i;show(i!==undefined?+i:cur+1)};
+$('#radar').onclick=e=>{if(document.body.classList.contains('mapaplegado')){plegarMapa(false);return}const i=e.target.dataset.i;show(i!==undefined?+i:cur+1)};
+// El mapa se pliega a una pestañita «Mapa» para que no tape la lámina; tocarla lo vuelve a abrir.
+function plegarMapa(v){document.body.classList.toggle('mapaplegado',v);$('#radar').title=v?'Mostrar el mapa de láminas':'Mapa de la nave: toca una sala para ir a esa lámina';savePrefs()}
+$('#plegar').onclick=e=>{e.stopPropagation();plegarMapa(true)};
 function hud(){const n=deck.length,p=x=>String(x).padStart(2,'0');$('#pos').textContent=`${cur+1} / ${n}`;$('#money').textContent=`${p(cur+1)}/${p(n)}`;$('#prog').style.width=(n>1?cur/(n-1)*100:100)+'%';$$('#radar .dot').forEach(d=>d.classList.toggle('cur',+d.dataset.i===cur))}
 setInterval(()=>{const d=new Date();$('#clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},1000);
 function show(i,quiet){const prev=cur;cur=Math.max(0,Math.min(deck.length-1,i));$$('.slide').forEach((s,j)=>s.classList.toggle('on',j===cur));
@@ -298,7 +301,7 @@ function fullscreen(){const d=document,el=d.documentElement,on=d.fullscreenEleme
 function noFs(){document.body.classList.add('mini');savePrefs();placeBar();help('Este navegador no deja pantalla completa. En iPhone: Compartir → Agregar a inicio y ábrela desde el ícono.')}
 $('#fs').onclick=fullscreen;$('#fsb').onclick=fullscreen;
 $('#mini').onclick=()=>{document.body.classList.toggle('mini');savePrefs();placeBar()};
-function savePrefs(){try{localStorage.setItem(KEY+'-prefs',JSON.stringify({edge:bar.edge,pos:bar.pos,mini:document.body.classList.contains('mini'),nohud:document.body.classList.contains('nohud'),nomapa:document.body.classList.contains('nomapa'),zurdo:document.body.classList.contains('zurdo')}))}catch(e){}}
+function savePrefs(){try{localStorage.setItem(KEY+'-prefs',JSON.stringify({edge:bar.edge,pos:bar.pos,mini:document.body.classList.contains('mini'),nohud:document.body.classList.contains('nohud'),nomapa:document.body.classList.contains('nomapa'),mapaplegado:document.body.classList.contains('mapaplegado'),zurdo:document.body.classList.contains('zurdo')}))}catch(e){}}
 // Barra flotante: se arrastra desde el agarre y al soltarla se pega al borde más cercano (horizontal arriba/abajo, vertical a los lados).
 const barEl=$('#bar'),bar={edge:'bottom',pos:.5};
 function placeBar(){const vw=innerWidth,vh=innerHeight,m=8,e=bar.edge,v=e==='left'||e==='right';
@@ -332,7 +335,7 @@ try{history.pushState({pz:1},'',location.href)}catch(e){}
 addEventListener('popstate',()=>{if(saliendo)return;try{history.pushState({pz:1},'',location.href)}catch(e){}help('Para salir usa Menú → Salir de la sala')});
 // Evita el menú de mantener presionado y la selección de texto con la palma.
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
-try{const pr=JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}');if(pr.mini)document.body.classList.add('mini');if(pr.zurdo){document.body.classList.add('zurdo');$('#zurdo').checked=true}if(pr.nomapa){document.body.classList.add('nomapa');$('#nomapa').checked=true}if(pr.nohud){document.body.classList.add('nohud');$('#nohud').checked=true}
+try{const pr=JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}');if(pr.mini)document.body.classList.add('mini');if(pr.zurdo){document.body.classList.add('zurdo');$('#zurdo').checked=true}if(pr.nomapa){document.body.classList.add('nomapa');$('#nomapa').checked=true}if(pr.mapaplegado!==false)document.body.classList.add('mapaplegado');if(pr.nohud){document.body.classList.add('nohud');$('#nohud').checked=true}
  const old={abajo:'bottom',izquierda:'left',derecha:'right'};bar.edge=['top','bottom','left','right'].includes(pr.edge)?pr.edge:(old[pr.bp]||'bottom');bar.pos=typeof pr.pos==='number'?pr.pos:.5}catch(e){}
 /* ---------- descargar notas en PDF (vía imprimir → Guardar como PDF) ---------- */
 function exportar(){const P=$('#print');P.innerHTML='';const els=$$('#slides .slide');

@@ -322,3 +322,11 @@ body.escribiendo #radar,body.escribiendo #tareas,body.escribiendo #hud{opacity:.
 #listaCursos .clase .hb{text-align:left;font-size:17px;min-height:48px}
 #listaCursos .clase small{color:#8fb3c9;font-size:13px;padding-left:4px}
 #listaCursos a{color:#9cc8ff}
+
+/* ---------- mapa plegable ---------- */
+#plegar{position:absolute;right:6px;top:3px;width:24px;height:20px;padding:0;border:2px solid #000;border-radius:6px;background:#4b5666;color:#fff;font:800 14px/1 'Baloo 2',sans-serif;cursor:pointer;z-index:3}
+#plegar:hover{background:#5b6779}
+body.mapaplegado #radar{width:auto;height:auto;padding:3px 12px;border-radius:12px;cursor:pointer}
+body.mapaplegado #radar .n{position:static;display:block}
+body.mapaplegado #radar .n::after{content:" ▸"}
+body.mapaplegado #radar .dot,body.mapaplegado #radar .pasillo,body.mapaplegado #radar .me,body.mapaplegado #plegar{display:none}
