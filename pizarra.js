@@ -260,7 +260,25 @@ pens.addEventListener('click',e=>{const k=e.target.closest('[data-k]'),z=e.targe
 document.addEventListener('pointerdown',e=>{if(pens.classList.contains('on')&&!e.target.closest('#pens,[data-t=pen]'))togglePens(false)});
 try{const pk=localStorage.getItem(KEY+'-pluma');if(PLUMAS[pk]&&pk!=='hl')penKind=pk}catch(e){}
 $('#sws').innerHTML=INK.map((c,i)=>`<button class="sw${c===color?' on':''}" data-c="${i}" style="background:${c}" aria-label="Color ${i+1}"></button>`).join('');
-$$('.sw').forEach(b=>b.onclick=()=>{color=INK[+b.dataset.c];$$('.sw').forEach(x=>x.classList.toggle('on',x===b));if(tool==='view'||tool==='er')setTool('pen')});
+$$('.sw[data-c]').forEach(b=>b.onclick=()=>{color=INK[+b.dataset.c];$$('.sw').forEach(x=>x.classList.toggle('on',x===b));if(tool==='view'||tool==='er')setTool('pen')});
+/* ---------- más colores: colores Pantone del año (hex aproximados) y selector libre ---------- */
+const PANTONE=[['Cloud Dancer',2026,'#F0EEE9'],['Mocha Mousse',2025,'#A47864'],['Peach Fuzz',2024,'#FFBE98'],['Viva Magenta',2023,'#BB2649'],['Very Peri',2022,'#6667AB'],['Illuminating',2021,'#F5DF4D'],['Ultimate Gray',2021,'#939597'],['Classic Blue',2020,'#0F4C81'],['Living Coral',2019,'#FF6F61'],['Ultra Violet',2018,'#5F4B8B'],['Greenery',2017,'#88B04B'],['Rose Quartz',2016,'#F7CAC9'],['Serenity',2016,'#92A8D1'],['Marsala',2015,'#955251'],['Radiant Orchid',2014,'#B163A3'],['Emerald',2013,'#009473'],['Tangerine Tango',2012,'#DD4124'],['Honeysuckle',2011,'#D94F70'],['Turquoise',2010,'#45B5AA'],['Mimosa',2009,'#F0C05A'],['Blue Iris',2008,'#5A5B9F'],['Chili Pepper',2007,'#9B1B30'],['Sand Dollar',2006,'#DECDBE'],['Blue Turquoise',2005,'#53B0AE'],['Tigerlily',2004,'#E2583E'],['Aqua Sky',2003,'#7BC4C4'],['True Red',2002,'#BF1932'],['Fuchsia Rose',2001,'#C74375'],['Cerulean',2000,'#9BB7D4']];
+const BASICOS=[['Pantone Black C','','#2D2926'],['Reflex Blue C','','#001489'],['Process Cyan C','','#00AEEF'],['Green C','','#00AB84'],['355 C','','#009639'],['Process Magenta C','','#D62598'],['Yellow C','','#FEDD00'],['Red 032 C','','#EF3340'],['Purple C','','#BB29BB'],['Cool Gray 7 C','','#97999B'],['Transformative Teal (WGSN 2026)','','#11545A'],['Blanco','','#FFFFFF']];
+const paleta=$('#paleta'),mas=$('#masColores'),okHex=v=>/^#[0-9a-fA-F]{6}$/.test(v);
+const fila=(t,arr)=>`<p class="pt">${t}</p><div class="pgrid">${arr.map(([n,a,c])=>`<button class="pc" data-hex="${c}" style="background:${c}" title="${esc(n)}${a?' '+a:''}" aria-label="${esc(n)}${a?' '+a:''}"></button>`).join('')}</div>`;
+paleta.innerHTML=fila('Pantone, color del año 2000–2026',PANTONE)+fila('Pantone básicos',BASICOS)+`<label class="libre">Otro color <input type="color" id="colorLibre" value="#11545A"></label><p class="pnom" id="pnom">Toca un color</p>`;
+function usarColor(c,nombre){if(!okHex(c))return;color=c.toLowerCase();$$('.sw').forEach(x=>x.classList.remove('on'));mas.classList.add('on');mas.style.setProperty('--elegido',c);$('#pnom').textContent=nombre||c.toUpperCase();
+ paleta.querySelectorAll('.pc').forEach(b=>b.classList.toggle('on',b.dataset.hex.toLowerCase()===color));try{localStorage.setItem(KEY+'-color',JSON.stringify([c,nombre||'']))}catch(_){}if(tool==='view'||tool==='er')setTool('pen')}
+function togglePaleta(force){const on=force!==undefined?force:!paleta.classList.contains('on');paleta.classList.toggle('on',on);if(!on)return;
+ const r=mas.getBoundingClientRect(),pw=paleta.offsetWidth,ph=paleta.offsetHeight,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let x=r.left+r.width/2-pw/2,y=r.top-ph-10;if(y<8)y=r.bottom+10;
+ if(document.querySelector('#bar.v')){x=r.right+10;if(x+pw>innerWidth-8)x=r.left-pw-10;y=r.top+r.height/2-ph/2}
+ paleta.style.left=cl(x,8,innerWidth-pw-8)+'px';paleta.style.top=cl(y,8,innerHeight-ph-8)+'px'}
+mas.onclick=()=>togglePaleta();
+paleta.addEventListener('click',e=>{const b=e.target.closest('.pc');if(b){usarColor(b.dataset.hex,b.title);togglePaleta(false)}});
+$('#colorLibre').addEventListener('input',e=>usarColor(e.target.value,'Color libre '+e.target.value.toUpperCase()));
+document.addEventListener('pointerdown',e=>{if(paleta.classList.contains('on')&&!e.target.closest('#paleta,#masColores'))togglePaleta(false)});
+try{const g=JSON.parse(localStorage.getItem(KEY+'-color')||'null');if(g&&okHex(g[0]))mas.style.setProperty('--elegido',g[0])}catch(_){}
 $('#size').onclick=()=>{si=(si+1)%SIZES.length;$('#size').textContent=SIZES[si][0]};
 function undo(){const id=slide().id;for(let i=mine.length-1;i>=0;i--){const s=strokes.get(mine[i]);if(s&&s.slide===id){mine.splice(i,1);delStrokes([s.id]);return}}}
 $('#undo').onclick=undo;
@@ -278,7 +296,7 @@ let escT=0;const escribiendo=()=>{document.body.classList.add('escribiendo');cle
 document.addEventListener('pointermove',e=>{if(e.pointerType==='pen'){guardUntil=Math.max(guardUntil,performance.now()+(e.buttons?900:1500));if(e.target.closest&&e.target.closest('#stage'))escribiendo()}},true);
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='pen'){if(e.target.closest&&e.target.closest('#stage'))escribiendo();preguntaMano()}},true);
 document.addEventListener('pointerdown',e=>{
- const enUI=!!e.target.closest('#bar,#radar,.ui,#hud,#pens');
+ const enUI=!!e.target.closest('#bar,#radar,.ui,#hud,#pens,#paleta');
  blockClick=e.pointerType==='touch'&&(esPalma(e)||((penDown||performance.now()<guardUntil)&&enUI));
  // palma sobre la lámina: no dibuja ni pasa lámina
  if(e.pointerType==='touch'&&(esPalma(e)||(palm&&(penDown||performance.now()<guardUntil)))&&!enUI&&!e.target.closest('#menu,#lobby'))blockClick=true;

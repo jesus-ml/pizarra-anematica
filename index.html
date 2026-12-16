@@ -48,7 +48,7 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']],packages:{
   <button data-t="er" class="ess" title="Borrador (E)"><svg viewBox="0 0 24 24"><path d="M8 20h12M5 15l8-9 6 6-7 8H9z"/></svg><span class="lbl">Borrar</span></button>
   <button id="undo" class="ess" title="Deshacer (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7H4V2M4 7a9 9 0 1 1-1 7"/></svg></button>
   <span class="sep"></span>
-  <span id="sws" class="ess"></span>
+  <span id="sws" class="ess"></span><button id="masColores" class="sw mas ess" title="Más colores (Pantone)" aria-label="Más colores"></button>
   <button id="size" title="Grosor">Fino</button>
   <span class="sep"></span>
   <button id="paper" title="Cambiar fondo de la lámina"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><span class="lbl">Fondo</span></button>
@@ -167,6 +167,7 @@ nota: texto pequeño al pie</pre></details>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <div id="mano" role="dialog" aria-label="Mano con la que escribes"><div class="caja"><h4>¿Con qué mano escribes?</h4><p>Así acomodo la barra lejos de tu palma. Lo puedes cambiar en Menú → Opciones.</p><div class="row"><button class="hb go" data-mano="izq">Izquierda</button><button class="hb" data-mano="der">Derecha</button></div></div></div>
 <div id="pens" role="menu" aria-label="Tipo de pluma"></div>
+<div id="paleta" role="dialog" aria-label="Colores del lápiz"></div>
 <div id="print" aria-hidden="true"></div>
 <script type="module" src="pizarra.js"></script>
 </body>
