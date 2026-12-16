@@ -92,6 +92,7 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']],packages:{
   <nav>
     <h3 class="out">Pausa</h3><div id="mastro"></div>
     <button class="mi on solo-profe" data-p="pb">Armar presentación</button>
+    <button class="mi solo-profe" data-p="pc">Mis cursos</button>
     <button class="mi" data-p="pf">Fondo de lámina</button>
     <button class="mi" data-p="pv">En vivo</button>
     <button class="mi" data-p="po">Opciones</button>
@@ -124,6 +125,11 @@ $$ f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h} $$
 graf: x^2, sin(x)
 pizarra: renglones
 nota: texto pequeño al pie</pre></details>
+    </div>
+    <div class="pane" id="pc">
+      <h4>Mis cursos</h4>
+      <p>Presentaciones ya hechas. Al cargar una clase se reemplazan las láminas actuales; cada lámina es la página del PDF tal cual, y puedes escribir encima. Si estás en una sala, los alumnos la ven al momento.</p>
+      <div id="listaCursos"></div>
     </div>
     <div class="pane" id="pf">
       <h4>Fondo de la lámina actual</h4>

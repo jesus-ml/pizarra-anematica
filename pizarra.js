@@ -5,6 +5,8 @@ import { getStroke } from "./vendor/perfect-freehand.mjs";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
+// Láminas de imagen: solo archivos de la carpeta cursos/ de este mismo sitio.
+const okSrc=v=>/^cursos\/[a-z0-9_\-\/]+\.(webp|png|jpg|svg)$/.test(String(v))&&!String(v).includes('..')?String(v):'';
 const W=1600,H=900,KEY='pizarra-hud-v1';
 const PAPERS=[['blanco','Blanco','#fff'],['renglones','Renglones','repeating-linear-gradient(#fff 0 14px,#9cc4ec 14px 16px)'],['cuadricula','Cuadrícula','#fff linear-gradient(#cfe0dc 1px,transparent 1px) 0 0/14px 14px'],['oscuro','Oscuro','#0b2b30']];
 const INK=['#14202b','#ffffff','#2f8cff','#0e8a6a','#ff4fa3'],SIZES=[['Fino',3],['Medio',5],['Grueso',9]],FC=['#36e08a','#3aa0ff','#ff4fa3','#7ef0ff'];
@@ -85,6 +87,7 @@ function sky(){let st='';for(let i=0;i<140;i++){const x=(i*397)%1600,y=(i*233)%9
  <g transform="translate(1330 300) rotate(16) scale(1.25)">${astro('#3ddc84').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></svg>`}
 function slideHTML(s){
  const p='p-'+(s.paper||'blanco'),note=s.note?`<div class="note">${esc(s.note)}</div>`:'';
+ if(s.type==='img')return `<section class="slide p-img"><img src="${esc(okSrc(s.src))}" alt="${esc(s.title)}" decoding="async" draggable="false"></section>`;
  if(s.type==='title')return `<section class="slide ${p}">${sky()}<div class="ttl"><p class="kick out">${esc(s.kicker)}</p><h1>${esc(s.title)}</h1><p class="sub">${esc(s.subtitle)}</p></div></section>`;
  const h=s.title?`<h2>${esc(s.title)}</h2>`:'';
  if(s.type==='graph')return `<section class="slide ${p}${s.big?' gbig':''}" data-id="${s.id}">${h}<div class="gside ui"><p>${esc(s.note)}</p><div class="fin"><input placeholder="f(x) = a*sin(x)" aria-label="Nueva función"><button>+</button></div><div class="chips"></div><p class="gtip">Usa la letra a para un parámetro con deslizador.</p></div><div class="gbox ui"><canvas></canvas><div class="gpar" hidden><span>a = <b>1.00</b></span><input type="range" min="-5" max="5" step="0.05" value="1" aria-label="Parámetro a"><button class="hb" data-a="anima">▶ a</button></div><div class="gctl">${GBTN.map(([a,t,ti])=>`<button class="hb" data-a="${a}" title="${ti}">${t}</button>`).join('')}</div></div></section>`;
@@ -239,7 +242,7 @@ function hud(){const n=deck.length,p=x=>String(x).padStart(2,'0');$('#pos').text
 setInterval(()=>{const d=new Date();$('#clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},1000);
 function show(i,quiet){const prev=cur;cur=Math.max(0,Math.min(deck.length-1,i));$$('.slide').forEach((s,j)=>s.classList.toggle('on',j===cur));
  Object.entries(plots).forEach(([id,p])=>id===slide().id?p.start():p.stop());hud();draw();
- if(!quiet&&prev!==cur){if(cur===deck.length-1&&deck.length>1&&!won){won=true;mission('¡Misión cumplida!','Todas las láminas completadas')}else if(slide().title&&slide().type!=='board')mission(slide().title.replace(/\$/g,'').replace(/\\[a-zA-Z]+/g,''))}
+ if(!quiet&&prev!==cur){if(cur===deck.length-1&&deck.length>1&&!won){won=true;mission('¡Misión cumplida!','Todas las láminas completadas')}else if(slide().title&&slide().type!=='board'&&slide().type!=='img')mission(slide().title.replace(/\$/g,'').replace(/\\[a-zA-Z]+/g,''))}
  if(admin&&sala&&!quiet)pushState()}
 $$('[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='pen'&&tool==='pen'){togglePens();return}setTool(b.dataset.t);if(b.dataset.t==='pen'&&!penTip){penTip=1;help('Toca otra vez el lápiz para elegir pluma, bolígrafo, lápiz o plumón')}});
 let penTip=0;const pens=$('#pens');
@@ -359,7 +362,9 @@ function limpiaSVG(src){src=String(src||'').trim();if(!src||src.length>60000||!/
    if(n.startsWith('on')||((n==='href'||n==='xlink:href')&&!v.startsWith('#')&&!v.startsWith('data:image/'))||v.includes('javascript:'))el.removeAttribute(a.name)}
   if(!sv.getAttribute('viewBox')){const w=parseFloat(sv.getAttribute('width'))||600,h=parseFloat(sv.getAttribute('height'))||450;sv.setAttribute('viewBox',`0 0 ${w} ${h}`)}
   sv.removeAttribute('width');sv.removeAttribute('height');sv.setAttribute('preserveAspectRatio','xMidYMid meet');return new XMLSerializer().serializeToString(sv)}catch(e){return''}}
-function clean(arr){return(Array.isArray(arr)?arr:[]).slice(0,40).map(s=>{s=s||{};const t=['title','text','graph','board','figure'].includes(s.type)?s.type:'text';
+function clean(arr){return(Array.isArray(arr)?arr:[]).slice(0,40).map(s=>{s=s||{};
+ if(s.type==='img'&&okSrc(s.src))return{id:uid(),type:'img',src:okSrc(s.src),title:str(s.title,140),paper:'blanco'};
+ const t=['title','text','graph','board','figure'].includes(s.type)?s.type:'text';
  const o={id:uid(),type:t,title:str(s.title,140),paper:['blanco','renglones','cuadricula','oscuro'].includes(s.paper)?s.paper:(t==='title'?'oscuro':t==='graph'||t==='board'?'cuadricula':'blanco')};
  if(t==='title'){o.kicker=str(s.kicker,60);o.subtitle=str(s.subtitle,160)}
  if(t==='text'){o.bullets=(Array.isArray(s.bullets)?s.bullets:[]).slice(0,7).map(b=>str(b,300));o.formula=str(s.formula,700).replace(/^\$+|\$+$/g,'');o.note=str(s.note,220);o.svg=limpiaSVG(s.svg)}
@@ -383,6 +388,19 @@ $('#buildFmt').onclick=()=>{const t=$('#theory').value;
  // Este botón no usa IA: solo entiende el formato (#, ##, -, graf:, pizarra:). Con texto de un PDF da láminas sin sentido.
  if(!/^\s*#{1,2}\s/m.test(t)){$('#status').textContent=pdfB64?'«Armar con formato» no usa IA y no entiende un PDF. Usa «Copiar prompt para Claude» y adjunta el PDF en Claude (o «Armar con IA» si configuraste el Worker).':'«Armar con formato» solo entiende el formato de abajo (líneas con # y ##). Para texto libre usa «Copiar prompt para Claude».';return}
  apply(clean(parseFmt(t)))};
+/* ---------- mis cursos: presentaciones ya hechas en la carpeta cursos/ ---------- */
+// Cada clase se carga como láminas de imagen (las páginas del PDF de Beamer), así no cambia nada del formato.
+let cursos=null;
+async function verCursos(){const L=$('#listaCursos');
+ if(!cursos){L.textContent='Cargando…';try{const r=await fetch('cursos/cursos.json',{cache:'no-cache'});if(!r.ok)throw Error(r.status);cursos=(await r.json()).cursos||[]}catch(e){cursos=null;L.textContent='No pude cargar la lista de cursos.';return}}
+ L.innerHTML=cursos.map((c,ci)=>`<div class="curso"><h5>${esc(c.nombre)} <small>${esc(c.clave||'')}</small></h5>${c.classroom?`<p class="cr">Google Classroom: <b>${esc(c.classroom)}</b></p>`:''}<div class="clases">${(c.clases||[]).map((k,ki)=>`<div class="clase"><button class="hb go" data-c="${ci}" data-k="${ki}"><b>Sesión ${ki+1}</b> ${esc(k.titulo)}</button><small>${esc(k.unidades||'')} ${(k.laminas||[]).length} láminas <a href="${esc(/^cursos\/[a-z0-9_\-\/]+\.pdf$/.test(String(k.pdf))?k.pdf:'#')}" target="_blank" rel="noopener">PDF</a></small></div>`).join('')}</div></div>`).join('')||'Todavía no hay cursos.';
+ L.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=cursos[+b.dataset.c];cargarClase(c,c.clases[+b.dataset.k])})}
+function cargarClase(c,k){
+ const slides=(k.laminas||[]).slice(0,40).map((l,i)=>({id:String(c.id+k.id+'p'+(i+1)).replace(/[^A-Za-z0-9]/g,'').slice(0,24),type:'img',src:okSrc(l.src),title:str(l.title,140),paper:'blanco'})).filter(s=>s.src);
+ if(!slides.length){$('#listaCursos').insertAdjacentText('afterbegin','Esa clase no tiene láminas. ');return}
+ deck=slides;cur=0;won=false;commit();render();show(0,true);menu.classList.remove('on');mission(c.nombre,k.titulo)}
+$('.mi[data-p="pc"]').addEventListener('click',verCursos);
+
 /* ---------- importar, prompt para Claude e IA propia ---------- */
 const status=t=>{$('#status').textContent=t};
 const nsl=()=>Math.max(3,Math.min(30,+$('#nsl').value||10));

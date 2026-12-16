@@ -14,6 +14,7 @@ Autor: Jesus Morelos Lozada.
 - **A prueba de palma:** mientras escribes con el stylus, los toques con la palma sobre los botones se ignoran; Limpiar, Salir y Reiniciar se mantienen presionados.
 - **Si el profe se sale:** al volver a abrir el enlace en el mismo navegador entra solo a su sala. Desde otro dispositivo se recupera con el código y la **llave de profe** (Menú → En vivo).
 - **Salas en vivo:** el profe crea una sala con código de 4 caracteres; los alumnos entran sin cuenta desde el celular o la tablet, siguen la lámina del profe y ven lo que escriben los demás mientras lo escriben. El profe puede pausar la escritura de los alumnos.
+- **Mis cursos:** Menú → Mis cursos. Presentaciones ya hechas (por ahora Microeconomía LAE206, 5 sesiones). Cada lámina es la página del PDF de Beamer convertida a imagen, así que se ve igual que el PDF y se puede escribir encima. Al cargar una clase en una sala, los alumnos la ven al momento.
 - **Armar desde tu teoría:** con formato sencillo, copiando un prompt para Claude e importando el JSON que te devuelve, o con tu propia IA (Worker).
 
 ## Archivos
@@ -23,6 +24,12 @@ Autor: Jesus Morelos Lozada.
 - `database.rules.json`: reglas de la Realtime Database. **Incluye las de `partidas`** del juego, para no romperlo, y las de `llaves`/`llavesUsadas` (nadie las puede leer).
 - `manifest.json` e íconos: para instalarla en la pantalla de inicio en pantalla completa.
 - `worker.js`: Worker de Cloudflare opcional para «Armar con IA».
+
+## Agregar un curso a «Mis cursos»
+
+1. Exporta cada página del PDF a WebP de 2560×1440 en `cursos/<curso>/<clase>/01.webp`, `02.webp`…
+2. Agrega el curso y sus clases en `cursos/cursos.json` (título de cada lámina, ruta de la imagen y del PDF).
+3. Solo se aceptan imágenes dentro de `cursos/`; máximo 40 láminas por clase.
 
 ## Puesta en marcha
 

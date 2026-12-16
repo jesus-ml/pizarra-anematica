@@ -1,0 +1,484 @@
+{
+ "cursos": [
+  {
+   "id": "microeconomia",
+   "nombre": "Microeconomía",
+   "clave": "LAE206",
+   "classroom": "qlidnejp",
+   "clases": [
+    {
+     "id": "clase1",
+     "titulo": "Oferta y demanda",
+     "unidades": "Unidad 1",
+     "pdf": "cursos/microeconomia/clase1-oferta-demanda.pdf",
+     "laminas": [
+      {
+       "src": "cursos/microeconomia/clase1/01.webp",
+       "title": "La oferta y la demanda en el mercado"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/02.webp",
+       "title": "El curso en cinco sesiones"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/03.webp",
+       "title": "Microeconomía y macroeconomía"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/04.webp",
+       "title": "El flujo circular de la economía"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/05.webp",
+       "title": "1.1 La función de demanda"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/06.webp",
+       "title": "La función de demanda"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/07.webp",
+       "title": "Ley de la demanda"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/08.webp",
+       "title": "Movimiento y desplazamiento de la curva"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/09.webp",
+       "title": "Clasificación de los bienes"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/10.webp",
+       "title": "1.2 La función de oferta"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/11.webp",
+       "title": "La función de oferta"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/12.webp",
+       "title": "Caso real: el precio del huevo en Estados Unidos"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/13.webp",
+       "title": "1.3 Equilibrio de oferta y demanda"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/14.webp",
+       "title": "Equilibrio de mercado"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/15.webp",
+       "title": "Escasez y excedente"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/16.webp",
+       "title": "Estática comparativa: los cuatro casos"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/17.webp",
+       "title": "Caso real: el cacao, de récord a desplome"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/18.webp",
+       "title": "Elasticidad precio de la demanda"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/19.webp",
+       "title": "Controles de precios"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/20.webp",
+       "title": "Datos curiosos de la unidad"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/21.webp",
+       "title": "Para el examen"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/22.webp",
+       "title": "Soluciones"
+      },
+      {
+       "src": "cursos/microeconomia/clase1/23.webp",
+       "title": "Mapa de la sesión"
+      }
+     ]
+    },
+    {
+     "id": "clase2",
+     "titulo": "Conducta del consumidor",
+     "unidades": "Unidad 2",
+     "pdf": "cursos/microeconomia/clase2-consumidor.pdf",
+     "laminas": [
+      {
+       "src": "cursos/microeconomia/clase2/01.webp",
+       "title": "La demanda y la conducta del consumidor"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/02.webp",
+       "title": "Ruta de la sesión"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/03.webp",
+       "title": "2.1 Elección y la teoría de la utilidad"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/04.webp",
+       "title": "Utilidad total y utilidad marginal"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/05.webp",
+       "title": "La paradoja del agua y el diamante"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/06.webp",
+       "title": "Supuestos sobre las preferencias"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/07.webp",
+       "title": "Curvas de indiferencia"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/08.webp",
+       "title": "2.2 Condiciones de equilibrio en la elección"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/09.webp",
+       "title": "La restricción presupuestaria"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/10.webp",
+       "title": "Cómo se mueve la restricción"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/11.webp",
+       "title": "La condición de equilibrio"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/12.webp",
+       "title": "2.3 Análisis geométrico del equilibrio del consumidor"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/13.webp",
+       "title": "El óptimo del consumidor en la gráfica"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/14.webp",
+       "title": "Ejemplo resuelto: utilidad Cobb-Douglas"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/15.webp",
+       "title": "Qué pasa cuando sube un precio"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/16.webp",
+       "title": "Efecto sustitución y efecto ingreso"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/17.webp",
+       "title": "2.4 Demanda de mercado"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/18.webp",
+       "title": "De la tangencia a la curva de demanda"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/19.webp",
+       "title": "Demanda de mercado: suma horizontal"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/20.webp",
+       "title": "Para el examen"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/21.webp",
+       "title": "Soluciones"
+      },
+      {
+       "src": "cursos/microeconomia/clase2/22.webp",
+       "title": "Mapa de la sesión"
+      }
+     ]
+    },
+    {
+     "id": "clase3",
+     "titulo": "Análisis de los costos",
+     "unidades": "Unidad 3",
+     "pdf": "cursos/microeconomia/clase3-costos.pdf",
+     "laminas": [
+      {
+       "src": "cursos/microeconomia/clase3/01.webp",
+       "title": "Análisis de los costos"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/02.webp",
+       "title": "Ruta de la sesión"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/03.webp",
+       "title": "3.1 Conceptos básicos"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/04.webp",
+       "title": "Corto plazo y largo plazo"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/05.webp",
+       "title": "Costos medios y costo marginal"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/06.webp",
+       "title": "Ejemplo numérico"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/07.webp",
+       "title": "Las curvas de costo de corto plazo"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/08.webp",
+       "title": "3.2 La relación entre costos y producción"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/09.webp",
+       "title": "La función de producción de corto plazo"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/10.webp",
+       "title": "Producción y costo son un espejo"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/11.webp",
+       "title": "La fábrica de alfileres"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/12.webp",
+       "title": "3.3 La elección de insumos de mínimo costo"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/13.webp",
+       "title": "Isocuantas e isocostos"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/14.webp",
+       "title": "Ejemplo resuelto y el efecto del salario mínimo"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/15.webp",
+       "title": "Costos de largo plazo y escala"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/16.webp",
+       "title": "3.4 Costos económicos, contables y de oportunidad"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/17.webp",
+       "title": "Ganancia contable y ganancia económica"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/18.webp",
+       "title": "Costo de oportunidad y costos hundidos"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/19.webp",
+       "title": "Para el examen"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/20.webp",
+       "title": "Soluciones"
+      },
+      {
+       "src": "cursos/microeconomia/clase3/21.webp",
+       "title": "Mapa de la sesión"
+      }
+     ]
+    },
+    {
+     "id": "clase4",
+     "titulo": "Oferta y competencia",
+     "unidades": "Unidad 4",
+     "pdf": "cursos/microeconomia/clase4-competencia.pdf",
+     "laminas": [
+      {
+       "src": "cursos/microeconomia/clase4/01.webp",
+       "title": "La oferta y la fijación del precio en competencia"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/02.webp",
+       "title": "Ruta de la sesión"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/03.webp",
+       "title": "4.1 La oferta de una firma individual"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/04.webp",
+       "title": "Competencia perfecta"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/05.webp",
+       "title": "El mercado fija el precio, la empresa lo toma"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/06.webp",
+       "title": "La regla de maximización: P = CMg"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/07.webp",
+       "title": "Ejemplo: la empresa con P = 120"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/08.webp",
+       "title": "¿Producir con pérdidas o cerrar?"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/09.webp",
+       "title": "La curva de oferta de la empresa"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/10.webp",
+       "title": "4.2 La oferta en una industria competitiva"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/11.webp",
+       "title": "Oferta de la industria en el corto plazo"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/12.webp",
+       "title": "Equilibrio de largo plazo"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/13.webp",
+       "title": "Caso real: el huevo responde al precio"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/14.webp",
+       "title": "4.3 Eficiencia y equidad en un mercado competitivo"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/15.webp",
+       "title": "Excedente del consumidor y del productor"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/16.webp",
+       "title": "Impuesto y pérdida irrecuperable de eficiencia"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/17.webp",
+       "title": "Eficiencia y equidad"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/18.webp",
+       "title": "Para el examen"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/19.webp",
+       "title": "Soluciones"
+      },
+      {
+       "src": "cursos/microeconomia/clase4/20.webp",
+       "title": "Mapa de la sesión"
+      }
+     ]
+    },
+    {
+     "id": "clase5",
+     "titulo": "Monopolio y oligopolio",
+     "unidades": "Unidades 5 y 6",
+     "pdf": "cursos/microeconomia/clase5-monopolio-oligopolio.pdf",
+     "laminas": [
+      {
+       "src": "cursos/microeconomia/clase5/01.webp",
+       "title": "Monopolio, oligopolio y competencia monopolística"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/02.webp",
+       "title": "Ruta de la sesión"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/03.webp",
+       "title": "5 El ingreso marginal y el monopolio"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/04.webp",
+       "title": "Las estructuras de mercado"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/05.webp",
+       "title": "De dónde viene el poder de mercado"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/06.webp",
+       "title": "El ingreso marginal del monopolista"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/07.webp",
+       "title": "La decisión del monopolista: IMg = CMg"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/08.webp",
+       "title": "Monopolio contra competencia"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/09.webp",
+       "title": "Índice de Lerner"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/10.webp",
+       "title": "Discriminación de precios"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/11.webp",
+       "title": "6 El oligopolio y la competencia monopolística"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/12.webp",
+       "title": "Cómo medir la concentración"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/13.webp",
+       "title": "Caso: la cerveza en México"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/14.webp",
+       "title": "Teorías del oligopolio"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/15.webp",
+       "title": "El modelo de Cournot resuelto"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/16.webp",
+       "title": "Por qué los cárteles se rompen"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/17.webp",
+       "title": "Competencia monopolística"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/18.webp",
+       "title": "Grupos industriales"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/19.webp",
+       "title": "El costo social de la competencia imperfecta"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/20.webp",
+       "title": "Para el examen"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/21.webp",
+       "title": "Soluciones"
+      },
+      {
+       "src": "cursos/microeconomia/clase5/22.webp",
+       "title": "Mapa del curso"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
